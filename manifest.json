@@ -1,0 +1,19 @@
+{
+  "name": "Fokus3 — Anti-Kelabakan",
+  "short_name": "Fokus3",
+  "description": "Aplikasi produktivitas mobile-first dengan aturan 3 fokus harian, Zen Focus Chamber, dan suasana alam yang menenangkan.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e6f0eb",
+  "theme_color": "#1b6b50",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

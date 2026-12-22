@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#e6f0eb" />
+  <!-- PWA & Mobile App Optimization -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fokus3" />
+  <title>Fokus3 (Anti-Kelabakan) — Biophilic Productivity</title>
+
+  <!-- Google Fonts: Syne (Display), Outfit (UI & Body), Azeret Mono (Numbers & Timers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Syne"', 'sans-serif'],
+            sans: ['"Outfit"', 'sans-serif'],
+            mono: ['"Azeret Mono"', 'monospace'],
+          },
+          colors: {
+            pine: {
+              950: '#07120e',
+              900: '#0c1d17',
+              800: '#122921',
+              700: '#18372c',
+            },
+            sage: {
+              accent: '#1b6b50',
+              light: '#2d8a68',
+              mint: '#5cd6a9',
+              soft: '#3eb489',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-grad-start: #f4f8f5;
+      --bg-grad-mid: #e6f0eb;
+      --bg-grad-end: #d8e7df;
+      --glass-bg: rgba(255, 255, 255, 0.74);
+      --glass-border: rgba(27, 107, 80, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.9);
+      --glass-shadow: 0 12px 32px -14px rgba(18, 41, 33, 0.12);
+      --text-main: #142820;
+      --text-muted: #50695e;
+      --mountain-1: rgba(176, 206, 192, 0.52);
+      --mountain-2: rgba(141, 180, 163, 0.42);
+      --mountain-3: rgba(102, 146, 128, 0.34);
+      --orb-1: rgba(92, 214, 169, 0.28);
+      --orb-2: rgba(255, 236, 192, 0.42);
+      --particle-color: rgba(27, 107, 80, 0.32);
+    }
+
+    html.dark {
+      --bg-grad-start: #07120e;
+      --bg-grad-mid: #0c1d17;
+      --bg-grad-end: #122921;
+      --glass-bg: rgba(16, 36, 29, 0.68);
+      --glass-border: rgba(92, 214, 169, 0.18);
+      --glass-highlight: rgba(92, 214, 169, 0.2);
+      --glass-shadow: 0 14px 38px -14px rgba(0, 0, 0, 0.55);
+      --text-main: #e6f2ec;
+      --text-muted: #8aa89a;
+      --mountain-1: rgba(16, 42, 33, 0.86);
+      --mountain-2: rgba(11, 30, 24, 0.92);
+      --mountain-3: rgba(6, 18, 14, 0.96);
+      --orb-1: rgba(92, 214, 169, 0.16);
+      --orb-2: rgba(62, 180, 137, 0.12);
+      --particle-color: rgba(92, 214, 169, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+      font-family: 'Outfit', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(165deg, var(--bg-grad-start) 0%, var(--bg-grad-mid) 52%, var(--bg-grad-end) 100%);
+      background-attachment: fixed;
+      transition: background 0.45s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    .font-mono {
+      font-family: 'Azeret Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .safe-top {
+      padding-top: max(1.25rem, env(safe-area-inset-top));
+    }
+    .safe-bottom-dock {
+      bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    .safe-bottom-fab {
+      bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.85rem);
+    }
+    .safe-bottom-space {
+      padding-bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 7.2rem);
+    }
+
+    /* Living Nature Background */
+    .nature-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .mist-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(66px);
+      animation: mistFloat 18s ease-in-out infinite alternate;
+    }
+    .mist-orb-1 {
+      width: 320px;
+      height: 320px;
+      top: -60px;
+      left: -80px;
+      background: var(--orb-1);
+    }
+    .mist-orb-2 {
+      width: 340px;
+      height: 340px;
+      top: 12%;
+      right: -110px;
+      background: var(--orb-2);
+      animation-delay: -7s;
+    }
+    @keyframes mistFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(22px, -16px) scale(1.06); }
+      100% { transform: translate(-14px, 18px) scale(0.95); }
+    }
+
+    /* Layered Misty Mountain Silhouettes */
+    .mountains-wrap {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 220px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .mountains-svg {
+      width: 112%;
+      margin-left: -6%;
+      height: 100%;
+      display: block;
+    }
+    .hill-sway-1 {
+      animation: hillSway 22s ease-in-out infinite alternate;
+      transform-origin: bottom center;
+    }
+    .hill-sway-2 {
+      animation: hillSway 28s ease-in-out infinite alternate-reverse;
+      transform-origin: bottom center;
+    }
+    @keyframes hillSway {
+      0% { transform: translateX(-1.5%); }
+      100% { transform: translateX(1.5%); }
+    }
+
+    /* Floating Dew Particles */
+    .particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: var(--particle-color);
+      animation: particleRise linear infinite;
+    }
+    @keyframes particleRise {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      20% { opacity: 0.85; }
+      80% { opacity: 0.5; }
+      100% { transform: translateY(-150px) translateX(18px); opacity: 0; }
+    }
+
+    /* Frosted Glass Card with Specular Highlight */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 0 var(--glass-highlight);
+    }
+
+    /* Hero Card Specular Sheen */
+    .hero-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-sheen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.28) 46%, transparent 62%);
+      transform: translateX(-120%);
+      animation: glassSweep 9s ease-in-out infinite;
+      pointer-events: none;
+    }
+    html.dark .hero-sheen::after {
+      background: linear-gradient(115deg, transparent 20%, rgba(92, 214, 169, 0.1) 46%, transparent 62%);
+    }
+    @keyframes glassSweep {
+      0%, 60% { transform: translateX(-120%); }
+      100% { transform: translateX(130%); }
+    }
+
+    /* Tactile Spring Press */
+    .card-spring {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+    }
+    .card-spring:active {
+      transform: scale(0.985);
+    }
+
+    /* Glowing Urgency Status Dot */
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.35); opacity: 1; }
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      animation: dotPulse 2.2s ease-in-out infinite;
+    }
+
+    .text-muted-nature {
+      color: var(--text-muted);
+    }
+
+    /* Urgency Auras */
+    .aura-coral {
+      border-color: rgba(194, 77, 77, 0.46) !important;
+      box-shadow: 0 10px 28px -12px rgba(194, 77, 77, 0.28);
+    }
+    .aura-amber {
+      border-color: rgba(201, 122, 43, 0.46) !important;
+      box-shadow: 0 10px 28px -12px rgba(201, 122, 43, 0.24);
+    }
+    .aura-emerald {
+      border-color: rgba(27, 107, 80, 0.28) !important;
+      box-shadow: 0 10px 28px -12px rgba(27, 107, 80, 0.16);
+    }
+    html.dark .aura-emerald {
+      border-color: rgba(92, 214, 169, 0.28) !important;
+      box-shadow: 0 10px 28px -12px rgba(92, 214, 169, 0.16);
+    }
+
+    /* Concentric Breathing Rings in Zen Chamber */
+    @keyframes ringExpand {
+      0%, 100% { transform: scale(0.94); opacity: 0.22; }
+      50% { transform: scale(1.08); opacity: 0.56; }
+    }
+    .zen-concentric {
+      position: absolute;
+      border-radius: 9999px;
+      border: 1px solid rgba(92, 214, 169, 0.35);
+      animation: ringExpand 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .zen-concentric-2 {
+      animation-delay: -1.8s;
+      border-color: rgba(92, 214, 169, 0.2);
+    }
+    .zen-concentric-paused {
+      animation-play-state: paused;
+    }
+
+    /* Breathing Orb Glow */
+    @keyframes zenBreathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.68; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .zen-orb-anim {
+      animation: zenBreathe 5.5s ease-in-out infinite;
+    }
+    .zen-orb-paused {
+      animation-play-state: paused;
+    }
+
+    /* Equalizer Dots for Ambient Audio */
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; opacity: 0.55; }
+      50% { height: 14px; opacity: 1; }
+    }
+    .eq-dot {
+      width: 3px;
+      height: 4px;
+      border-radius: 9999px;
+      background: #5cd6a9;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+    .eq-active .eq-dot {
+      animation: eqBounce 0.95s ease-in-out infinite;
+    }
+    .eq-active .eq-dot:nth-child(2) { animation-delay: 0.18s; }
+    .eq-active .eq-dot:nth-child(3) { animation-delay: 0.36s; }
+    .eq-active .eq-dot:nth-child(4) { animation-delay: 0.54s; }
+
+    /* Interactive Chart Tooltip */
+    .chart-bar-wrap .chart-tooltip {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .chart-bar-wrap:hover .chart-tooltip,
+    .chart-bar-wrap:focus-within .chart-tooltip,
+    .chart-bar-wrap.is-active .chart-tooltip {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scrollbar Hide */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Volume Slider */
+    input[type="range"].nature-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(230, 242, 236, 0.22);
+      outline: none;
+    }
+    input[type="range"].nature-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #5cd6a9;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(92, 214, 169, 0.75);
+    }
+
+    /* Subtle Entry Animation */
+    @keyframes softRise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-soft-rise {
+      animation: softRise 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 140;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Living Nature Background -->
+  <div class="nature-bg" aria-hidden="true">
+    <div class="mist-orb mist-orb-1"></div>
+    <div class="mist-orb mist-orb-2"></div>
+
+    <!-- Floating Dew Particles -->
+    <span class="particle w-1.5 h-1.5" style="left:10%; bottom:24%; animation-duration:11s; animation-delay:0s;"></span>
+    <span class="particle w-1 h-1" style="left:26%; bottom:18%; animation-duration:14s; animation-delay:2s;"></span>
+    <span class="particle w-2 h-2" style="left:46%; bottom:30%; animation-duration:16s; animation-delay:1s;"></span>
+    <span class="particle w-1.5 h-1.5" style="left:66%; bottom:20%; animation-duration:12s; animation-delay:3.5s;"></span>
+    <span class="particle w-1 h-1" style="left:82%; bottom:28%; animation-duration:15s; animation-delay:0.8s;"></span>
+    <span class="particle w-1.5 h-1.5" style="left:90%; bottom:14%; animation-duration:13s; animation-delay:4s;"></span>
+
+    <!-- Layered Minimalist Misty Mountains -->
+    <div class="mountains-wrap">
+      <svg class="mountains-svg" viewBox="0 0 1200 220" preserveAspectRatio="none">
+        <path class="hill-sway-1" fill="var(--mountain-1)" d="M0,150 C140,85 260,115 410,95 C560,75 680,35 840,78 C980,116 1090,82 1200,110 L1200,220 L0,220 Z"/>
+        <path class="hill-sway-2" fill="var(--mountain-2)" d="M0,170 C190,120 340,155 520,118 C700,82 860,140 1030,108 C1110,93 1165,112 1200,126 L1200,220 L0,220 Z"/>
+        <path fill="var(--mountain-3)" d="M0,192 C160,155 310,182 480,158 C650,134 810,178 990,152 C1080,139 1150,158 1200,168 L1200,220 L0,220 Z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Mobile-First Container -->
+  <div class="relative z-10 max-w-[480px] mx-auto min-h-[100dvh] flex flex-col px-4 safe-top safe-bottom-space">
+
+    <!-- Header (Optimized for Mobile) -->
+    <header class="flex items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-sage-accent dark:bg-sage-mint flex items-center justify-center shadow-md shadow-emerald-900/15 dark:shadow-emerald-400/15">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white dark:text-pine-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3c4.5 2 7 6.2 7 10.5C19 17.6 15.9 21 12 21s-7-3.4-7-7.5C5 9.2 7.5 5 12 3z"/>
+            <path d="M12 8v13"/>
+            <path d="M12 13l3.2-2.6"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display font-extrabold text-base sm:text-lg leading-none tracking-tight">Fokus3</h1>
+          <p class="text-[10px] sm:text-[11px] font-medium text-muted-nature mt-0.5 truncate">Ruang Tenang</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- TOP "+" BUTTON: Specifically for "Tambah Fokus Hari Ini" -->
+        <button onclick="openAddSheet('focus')" aria-label="Tambah Fokus Hari Ini" title="Tambah Fokus Hari Ini"
+          class="glass-card h-9 sm:h-11 px-2.5 sm:px-3.5 rounded-full flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-sage-accent dark:text-sage-mint border-sage-accent/25 dark:border-sage-mint/30 active:scale-95 transition">
+          <span class="text-sm sm:text-base leading-none font-bold">+</span>
+          <span>Fokus</span>
+        </button>
+
+        <!-- Settings Gear Button -->
+        <button onclick="openSettingsSheet()" aria-label="Pengaturan" title="Pengaturan"
+          class="glass-card w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-sm sm:text-base active:scale-90 transition">
+          <span>⚙️</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Ganti Tema" title="Ganti Tema"
+          class="glass-card w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-sm sm:text-base active:scale-90 transition">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="flex-1">
+
+      <!-- TAB 1: FOKUS -->
+      <section id="tab-fokus" class="space-y-4">
+
+        <!-- Hero Status Card -->
+        <div class="glass-card hero-sheen rounded-[1.8rem] p-5">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex-1 min-w-0">
+              <p id="hero-time-greeting" class="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-sage-accent dark:text-sage-mint mb-1">
+                Ritme Hari Ini
+              </p>
+              <h2 id="hero-greeting" class="font-display font-bold text-lg leading-snug">
+                Santai, mulai pelan-pelan.
+              </h2>
+              <p id="hero-quote" class="text-xs text-muted-nature mt-1.5 leading-relaxed">
+                “Langkah kecil yang konsisten mengalahkan rencana besar yang ditunda.”
+              </p>
+            </div>
+
+            <!-- Animated SVG Focus Ring -->
+            <div class="relative w-[76px] h-[76px] shrink-0">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 74 74">
+                <circle cx="37" cy="37" r="30" fill="none" stroke="currentColor" stroke-width="6"
+                  class="text-sage-accent/15 dark:text-sage-mint/15"></circle>
+                <circle id="hero-ring-progress" cx="37" cy="37" r="30" fill="none" stroke="currentColor" stroke-width="6"
+                  stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"
+                  class="text-sage-accent dark:text-sage-mint transition-all duration-700 ease-out"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="hero-ring-text" class="font-mono font-semibold text-xs leading-none">0/3</span>
+                <span class="text-[9px] font-medium text-muted-nature mt-0.5">Selesai</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mood / Energy Quick-Check -->
+          <div class="mt-4 pt-3.5 border-t border-emerald-900/10 dark:border-emerald-200/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-medium text-muted-nature">Kondisi energimu sekarang?</span>
+              <span id="hero-default-timer" class="text-[10px] font-mono font-semibold text-sage-accent dark:text-sage-mint">
+                Default: 15m
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setMood('fire')" data-mood="fire"
+                class="mood-btn min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition active:scale-95">
+                <span>⚡</span> On Fire
+              </button>
+              <button onclick="setMood('calm')" data-mood="calm"
+                class="mood-btn min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition active:scale-95">
+                <span>🙂</span> Santai
+              </button>
+              <button onclick="setMood('tired')" data-mood="tired"
+                class="mood-btn min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition active:scale-95">
+                <span>🥱</span> Capek
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Title -->
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-display font-bold text-sm tracking-tight">3 Prioritas Utama</h3>
+          <span id="focus-slot-badge" class="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-sage-accent/10 dark:bg-sage-mint/15 text-sage-accent dark:text-sage-mint">
+            0/3 Terisi
+          </span>
+        </div>
+
+        <!-- Focus Tasks List -->
+        <div id="focus-list" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 2: BACKLOG -->
+      <section id="tab-backlog" class="hidden space-y-4">
+        <!-- Quick Search -->
+        <div class="glass-card rounded-2xl px-3.5 py-3 flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-muted-nature shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+          </svg>
+          <input id="backlog-search" type="text" oninput="renderBacklog()" placeholder="Cari tugas di backlog..."
+            class="w-full bg-transparent text-xs font-medium outline-none placeholder:text-muted-nature/75" />
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="backlog-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Backlog List -->
+        <div id="backlog-list" class="space-y-2.5"></div>
+
+        <!-- Empty Backlog State -->
+        <div id="backlog-empty" class="hidden glass-card rounded-[1.6rem] p-8 text-center">
+          <div class="text-2xl mb-2">🍃</div>
+          <p class="font-display font-bold text-sm">Backlog bersih &amp; lapang</p>
+          <p class="text-xs text-muted-nature mt-1">Tidak ada tugas yang sesuai dengan filter ini.</p>
+        </div>
+      </section>
+
+      <!-- TAB 3: INSIGHT -->
+      <section id="tab-insight" class="hidden space-y-4">
+        <!-- 3 Metric Mini-Cards -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="glass-card rounded-2xl p-3.5 text-center">
+            <p class="text-[10px] font-medium uppercase tracking-wider text-muted-nature">Total Sesi</p>
+            <p id="stat-sessions" class="font-mono font-semibold text-2xl mt-1 text-sage-accent dark:text-sage-mint">0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5 text-center">
+            <p class="text-[10px] font-medium uppercase tracking-wider text-muted-nature">Menit Fokus</p>
+            <p id="stat-minutes" class="font-mono font-semibold text-2xl mt-1 text-amber-700 dark:text-amber-300">0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5 text-center">
+            <p class="text-[10px] font-medium uppercase tracking-wider text-muted-nature">Selesai</p>
+            <p id="stat-done" class="font-mono font-semibold text-2xl mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Interactive 7-Day Bar Chart -->
+        <div class="glass-card rounded-[1.7rem] p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-sm">Ritme 7 Hari Terakhir</h3>
+              <p class="text-[11px] text-muted-nature">Menit fokus harian (ketuk bar)</p>
+            </div>
+            <span id="weekly-total" class="text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-sage-accent/10 dark:bg-sage-mint/15 text-sage-accent dark:text-sage-mint">
+              0 mnt
+            </span>
+          </div>
+          <div id="weekly-chart" class="h-36 flex items-end justify-between gap-2 pt-4"></div>
+        </div>
+
+        <!-- 5 Dynamic Achievement Badges -->
+        <div class="glass-card rounded-[1.7rem] p-5">
+          <h3 class="font-display font-bold text-sm mb-3">Lencana Pencapaian</h3>
+          <div id="badges-grid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- BOTTOM-RIGHT FAB "+": Specifically for "Catat Cepat ke Backlog" -->
+  <div class="fixed safe-bottom-fab left-1/2 -translate-x-1/2 w-full max-w-[480px] pointer-events-none z-30 flex justify-end px-5">
+    <button onclick="openAddSheet('backlog')" aria-label="Catat Cepat ke Backlog" title="Catat Cepat ke Backlog"
+      class="pointer-events-auto h-14 pl-4 pr-4 rounded-full bg-amber-600 dark:bg-amber-400 text-white dark:text-pine-950 shadow-lg shadow-amber-900/25 dark:shadow-amber-400/20 flex items-center gap-2 active:scale-90 transition-transform">
+      <span class="text-xl font-bold leading-none">+</span>
+      <span class="text-xs font-display font-bold tracking-tight">Backlog</span>
+    </button>
+  </div>
+
+  <!-- Floating Frosted Glass Bottom Dock -->
+  <nav class="fixed safe-bottom-dock left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[448px] z-30">
+    <div class="glass-card rounded-full p-1.5 relative flex items-center">
+      <div id="dock-pill"
+        class="absolute top-1.5 bottom-1.5 left-1.5 w-[calc(33.333%-4px)] rounded-full bg-sage-accent dark:bg-sage-mint transition-transform duration-300 ease-out shadow-sm">
+      </div>
+
+      <button onclick="switchTab('fokus')" data-tab="fokus"
+        class="dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-white dark:text-pine-950 transition-colors">
+        <span>🌿</span><span>Fokus</span>
+      </button>
+
+      <button onclick="switchTab('backlog')" data-tab="backlog"
+        class="dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-muted-nature transition-colors">
+        <span>📥</span><span>Backlog</span>
+        <span id="dock-backlog-badge" class="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-emerald-900/10 dark:bg-white/15">0</span>
+      </button>
+
+      <button onclick="switchTab('insight')" data-tab="insight"
+        class="dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-muted-nature transition-colors">
+        <span>📊</span><span>Insight</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Quick-Add Task Bottom Sheet (Dual Mode: Fokus vs Backlog) -->
+  <div id="add-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeAddSheet()"></div>
+    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span id="sheet-mode-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1">
+            🌿 Fokus Hari Ini
+          </span>
+          <h3 id="sheet-title" class="font-display font-bold text-lg">Tambah Fokus Hari Ini</h3>
+        </div>
+        <button onclick="closeAddSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <!-- Full Slot Warning (shown when target=focus and 3/3 slots used) -->
+      <div id="sheet-full-warning" class="hidden mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-600/30 text-amber-800 dark:text-amber-200 text-xs leading-relaxed">
+        <strong>Slot Fokus penuh (3/3).</strong> Tugas ini akan otomatis diamankan ke <strong>Backlog</strong> agar kamu tetap tenang dan tidak kewalahan.
+      </div>
+
+      <form onsubmit="handleAddTask(event)" class="space-y-4">
+        <!-- Target Toggle inside Modal -->
+        <div>
+          <label class="block text-[11px] font-semibold text-muted-nature mb-1.5">Simpan ke</label>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-emerald-900/5 dark:bg-white/5">
+            <button type="button" onclick="setSheetTarget('focus')" id="target-btn-focus"
+              class="min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <span>🌿</span> Fokus Hari Ini
+            </button>
+            <button type="button" onclick="setSheetTarget('backlog')" id="target-btn-backlog"
+              class="min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <span>📥</span> Backlog
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="input-title" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Nama Tugas</label>
+          <input id="input-title" type="text" required placeholder="Misal: Kerjakan bab 3 laporan..."
+            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm outline-none focus:border-sage-accent dark:focus:border-sage-mint transition" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-category" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Kategori</label>
+            <select id="input-category"
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+              <option value="Kuliah">Kuliah</option>
+              <option value="Proyek">Proyek</option>
+              <option value="Pribadi">Pribadi</option>
+              <option value="Karir">Karir</option>
+            </select>
+          </div>
+          <div>
+            <label for="input-deadline" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Deadline</label>
+            <input id="input-deadline" type="datetime-local" required
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-[11px] font-mono outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-medium text-muted-nature">Cepat:</span>
+          <button type="button" onclick="setQuickDeadline(4)" class="px-2.5 py-1 rounded-full bg-emerald-900/5 dark:bg-white/10 text-[10px] font-mono font-semibold active:scale-95 transition">+4j</button>
+          <button type="button" onclick="setQuickDeadline(12)" class="px-2.5 py-1 rounded-full bg-emerald-900/5 dark:bg-white/10 text-[10px] font-mono font-semibold active:scale-95 transition">+12j</button>
+          <button type="button" onclick="setQuickDeadline(24)" class="px-2.5 py-1 rounded-full bg-emerald-900/5 dark:bg-white/10 text-[10px] font-mono font-semibold active:scale-95 transition">+1h</button>
+          <button type="button" onclick="setQuickDeadline(72)" class="px-2.5 py-1 rounded-full bg-emerald-900/5 dark:bg-white/10 text-[10px] font-mono font-semibold active:scale-95 transition">+3h</button>
+        </div>
+
+        <button id="sheet-submit-btn" type="submit"
+          class="w-full min-h-[48px] py-3.5 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition">
+          Simpan ke Fokus Hari Ini
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Bottom Sheet (Ekspor JSON & Reset Demo) -->
+  <div id="settings-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeSettingsSheet()"></div>
+    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+            ⚙️ Pengaturan
+          </span>
+          <h3 class="font-display font-bold text-lg">Kelola Data Aplikasi</h3>
+          <p class="text-xs text-muted-nature mt-0.5">Simpan cadangan data atau kembalikan ke contoh awal.</p>
+        </div>
+        <button onclick="closeSettingsSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <button onclick="exportData()"
+          class="w-full min-h-[52px] glass-card px-4 py-3.5 rounded-2xl flex items-center justify-between text-left active:scale-[0.98] transition">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-sage-accent/15 dark:bg-sage-mint/20 flex items-center justify-center text-lg">💾</span>
+            <div>
+              <p class="text-xs font-semibold text-sage-accent dark:text-sage-mint">Ekspor JSON</p>
+              <p class="text-[11px] text-muted-nature">Unduh cadangan tugas &amp; progres (fokus3-backup.json)</p>
+            </div>
+          </div>
+          <span class="text-muted-nature text-sm">→</span>
+        </button>
+
+        <button onclick="openResetConfirm()"
+          class="w-full min-h-[52px] glass-card px-4 py-3.5 rounded-2xl flex items-center justify-between text-left border-rose-500/20 active:scale-[0.98] transition">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center text-lg">↺</span>
+            <div>
+              <p class="text-xs font-semibold text-rose-700 dark:text-rose-400">Reset Data</p>
+              <p class="text-[11px] text-muted-nature">Hapus semua tugas &amp; mulai ulang dari kosong</p>
+            </div>
+          </div>
+          <span class="text-rose-500/70 text-sm">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Two-Step Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-5">
+    <div class="absolute inset-0 bg-pine-950/60 backdrop-blur-sm" onclick="closeResetConfirm()"></div>
+    <div class="relative glass-card rounded-[1.8rem] p-6 max-w-xs w-full text-center bg-[#f4f8f5] dark:bg-[#0e221c] animate-soft-rise">
+      <div class="text-2xl mb-2">⚠️</div>
+      <h3 class="font-display font-bold text-base">Yakin Reset Semua Data?</h3>
+      <p class="text-xs text-muted-nature mt-1.5 leading-relaxed">Tindakan ini akan menghapus seluruh tugas dan progres kamu saat ini, lalu memulai ulang dari kondisi kosong.</p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button onclick="closeResetConfirm()" class="min-h-[44px] py-2.5 rounded-xl bg-emerald-900/10 dark:bg-white/10 text-xs font-semibold active:scale-95 transition">Batal</button>
+        <button onclick="confirmResetDemo()" class="min-h-[44px] py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold active:scale-95 transition">Ya, Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Zen Focus Chamber -->
+  <div id="zen-modal" class="fixed inset-0 z-50 hidden bg-gradient-to-b from-[#07120e] via-[#0c201a] to-[#081511] text-[#e6f2ec] flex flex-col justify-between p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <div class="absolute w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl top-1/4 left-1/2 -translate-x-1/2"></div>
+      <div class="absolute w-72 h-72 bg-teal-400/10 rounded-full blur-3xl bottom-0 right-0"></div>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="relative z-10 flex items-center justify-between">
+      <span class="px-3 py-1 rounded-full bg-white/10 border border-emerald-200/15 text-[10px] font-mono font-semibold uppercase tracking-widest text-sage-mint">
+        Zen Focus Chamber
+      </span>
+      <button onclick="closeZenModal()" class="min-h-[40px] px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold transition">
+        Tutup ✕
+      </button>
+    </div>
+
+    <!-- Center Organic Orb & Timer -->
+    <div class="relative z-10 flex flex-col items-center text-center my-auto py-2">
+      <p id="zen-task-cat" class="text-[11px] font-mono text-sage-mint/90 uppercase tracking-wider mb-1"></p>
+      <h2 id="zen-task-title" class="font-display font-bold text-lg max-w-xs leading-snug mb-6"></h2>
+
+      <!-- Concentric Breathing Rings + Orb Timer -->
+      <div class="relative w-56 h-56 flex items-center justify-center mb-4">
+        <div id="zen-ring-1" class="zen-concentric zen-concentric-paused inset-0"></div>
+        <div id="zen-ring-2" class="zen-concentric zen-concentric-2 zen-concentric-paused -inset-3"></div>
+        <div id="zen-orb-glow" class="zen-orb-anim zen-orb-paused absolute inset-2 rounded-full bg-gradient-to-br from-emerald-400/35 via-teal-400/20 to-emerald-700/30 blur-2xl"></div>
+        <svg class="w-56 h-56 -rotate-90 relative z-10" viewBox="0 0 220 220">
+          <circle cx="110" cy="110" r="92" fill="rgba(255,255,255,0.03)" stroke="rgba(230,242,236,0.12)" stroke-width="5" />
+          <circle id="zen-progress-ring" cx="110" cy="110" r="92" fill="none" stroke="url(#zenNatureGrad)" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="578.05" stroke-dashoffset="0" class="transition-all duration-1000 linear" />
+          <defs>
+            <linearGradient id="zenNatureGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5cd6a9" />
+              <stop offset="100%" stop-color="#3eb489" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="absolute inset-0 z-20 flex flex-col items-center justify-center">
+          <span id="zen-timer-text" class="font-mono font-semibold text-4xl tracking-tight">15:00</span>
+          <span id="zen-state-label" class="text-[11px] font-medium text-emerald-100/75 mt-2">Siap memulai</span>
+        </div>
+      </div>
+
+      <!-- Rotating Calm Micro-Prompt -->
+      <p id="zen-prompt" class="text-xs text-emerald-100/75 max-w-xs min-h-[2.4rem] flex items-center justify-center mb-5 italic">
+        “Tarik napas pelan, cukup mulai dari 1 baris pertama.”
+      </p>
+
+      <!-- Timer Presets -->
+      <div class="flex items-center gap-1.5 bg-white/10 p-1.5 rounded-full border border-emerald-200/15 mb-4">
+        <button onclick="setZenDuration(5)" data-dur="5" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">5m</button>
+        <button onclick="setZenDuration(15)" data-dur="15" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">15m</button>
+        <button onclick="setZenDuration(25)" data-dur="25" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">25m</button>
+        <button onclick="setZenDuration(45)" data-dur="45" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">45m</button>
+      </div>
+
+      <!-- Web Audio API Ambient Sound Controls -->
+      <div class="flex flex-col items-center gap-2.5 w-full max-w-xs">
+        <div class="flex flex-wrap items-center justify-center gap-1 bg-white/5 p-1 rounded-full border border-emerald-200/10">
+          <button onclick="setAmbientSound('off')" data-sound="off" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sage-mint text-pine-950 transition">Off</button>
+          <button onclick="setAmbientSound('rain')" data-sound="rain" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition">🌧 Hujan</button>
+          <button onclick="setAmbientSound('wind')" data-sound="wind" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition">🍃 Angin Hutan</button>
+          <button onclick="setAmbientSound('drone')" data-sound="drone" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition">🎧 Drone</button>
+        </div>
+        <div class="flex items-center gap-2.5 w-52">
+          <div id="zen-eq" class="flex items-end gap-0.5 h-4 shrink-0" aria-hidden="true">
+            <span class="eq-dot"></span>
+            <span class="eq-dot"></span>
+            <span class="eq-dot"></span>
+            <span class="eq-dot"></span>
+          </div>
+          <input id="zen-volume" type="range" min="0" max="100" value="40" oninput="updateAmbientVolume(this.value)" class="nature-slider flex-1" />
+          <span class="text-xs opacity-70">🔊</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="relative z-10 flex items-center gap-2 max-w-[440px] w-full mx-auto">
+      <button id="zen-play-btn" onclick="toggleZenTimer()"
+        class="flex-1 min-h-[48px] py-3.5 rounded-2xl bg-sage-mint text-pine-950 font-display font-bold text-sm shadow-lg active:scale-95 transition">
+        ▶ Mulai
+      </button>
+      <button onclick="addZenFiveMin()" title="Tambah 5 Menit"
+        class="min-h-[48px] px-3.5 py-3.5 rounded-2xl bg-white/10 border border-emerald-200/15 text-xs font-mono font-semibold active:scale-95 transition">
+        +5m
+      </button>
+      <button onclick="resetZenTimer()" title="Reset Timer"
+        class="min-h-[48px] px-3.5 py-3.5 rounded-2xl bg-white/10 border border-emerald-200/15 text-xs font-semibold active:scale-95 transition">
+        ↺
+      </button>
+      <button onclick="completeZenSession()"
+        class="min-h-[48px] px-3.5 py-3.5 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold text-xs active:scale-95 transition">
+        ✓ Selesai
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-[max(1.25rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[120] hidden pointer-events-none">
+    <div class="glass-card px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs font-semibold whitespace-nowrap">
+      <span id="toast-icon">🌿</span>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'fokus3_clean_v1';
+    const MAX_FOCUS = 3;
+    const CATEGORIES = ['Semua', 'Kuliah', 'Proyek', 'Pribadi', 'Karir'];
+    const CALM_PROMPTS = [
+      '“Tarik napas pelan, cukup mulai dari 1 baris pertama.”',
+      '“Satu langkah kecil hari ini lebih baik daripada menunda.”',
+      '“Lepaskan distraksi sejenak. Ruang ini milik fokusmu.”',
+      '“Tidak perlu sempurna dulu, yang penting bergerak.”',
+      '“Kamu sudah berada di jalur yang tenang dan tepat.”'
+    ];
+
+    let activeTab = 'fokus';
+    let backlogFilter = 'Semua';
+    let sheetTarget = 'focus';
+    let toastTimer = null;
+
+    // Zen Focus State
+    let zenTaskId = null;
+    let zenTotalSec = 15 * 60;
+    let zenRemainSec = 15 * 60;
+    let zenTimerId = null;
+    let zenPromptId = null;
+    let zenPromptIdx = 0;
+    let zenRunning = false;
+
+    // Web Audio API Ambient Sound State
+    let audioCtx = null;
+    let ambientGain = null;
+    let ambientNodes = [];
+    let currentSound = 'off';
+
+    function getDayKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function buildEmptyWeekly() {
+      const map = {};
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        map[getDayKey(dt)] = 0;
+      }
+      return map;
+    }
+
+    function getDefaultState() {
+      return {
+        theme: 'light',
+        mood: 'calm',
+        sessionsCompleted: 0,
+        focusMinutesTotal: 0,
+        completedCount: 0,
+        weeklyMinutes: buildEmptyWeekly(),
+        tasks: []
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.tasks)) return getDefaultState();
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          tasks: parsed.tasks.filter(t => t && t.id && t.title && t.deadline)
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Theme
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.classList.toggle('light', !isDark);
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#07120e' : '#e6f0eb');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      showToast(state.theme === 'dark' ? 'Deep Pine Night aktif' : 'Morning Mist aktif', state.theme === 'dark' ? '🌙' : '☀️');
+    }
+
+    // Mood / Energy Quick-Check
+    function getMoodMeta(mood) {
+      if (mood === 'fire') {
+        return {
+          greeting: 'Energi penuh! Selesaikan yang utama.',
+          quote: '“Manfaatkan momentum ini dengan tenang dan terarah.”',
+          dur: 25
+        };
+      }
+      if (mood === 'tired') {
+        return {
+          greeting: 'Lagi capek? 5 menit dulu saja.',
+          quote: '“Istirahat itu penting. Cukup sentuh tugas sedikit tanpa beban.”',
+          dur: 5
+        };
+      }
+      return {
+        greeting: 'Santai, mulai pelan-pelan.',
+        quote: '“Langkah kecil yang konsisten mengalahkan rencana besar yang ditunda.”',
+        dur: 15
+      };
+    }
+
+    function setMood(mood) {
+      state.mood = mood;
+      saveState();
+      renderMood();
+      const meta = getMoodMeta(mood);
+      showToast(`Default timer diatur ke ${meta.dur} menit`, '🌿');
+    }
+
+    function renderMood() {
+      const hour = new Date().getHours();
+      let timeGreet = 'Selamat Malam';
+      if (hour >= 4 && hour < 11) timeGreet = 'Selamat Pagi';
+      else if (hour >= 11 && hour < 15) timeGreet = 'Selamat Siang';
+      else if (hour >= 15 && hour < 18) timeGreet = 'Selamat Sore';
+      document.getElementById('hero-time-greeting').textContent = `${timeGreet} · Ritme Hari Ini`;
+
+      const meta = getMoodMeta(state.mood);
+      document.getElementById('hero-greeting').textContent = meta.greeting;
+      document.getElementById('hero-quote').textContent = meta.quote;
+      document.getElementById('hero-default-timer').textContent = `Default: ${meta.dur}m`;
+
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        const active = btn.dataset.mood === state.mood;
+        btn.className = active
+          ? 'mood-btn min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 shadow-sm transition active:scale-95'
+          : 'mood-btn min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 bg-emerald-900/5 dark:bg-white/5 text-muted-nature transition active:scale-95';
+      });
+    }
+
+    // Urgency & Live Ticking Countdown
+    function getUrgency(deadlineIso) {
+      const diffMs = new Date(deadlineIso).getTime() - Date.now();
+      if (diffMs <= 0) {
+        return {
+          aura: 'aura-coral',
+          label: 'LEWAT',
+          pill: 'bg-[#c24d4d]/15 text-[#c24d4d] dark:text-rose-300',
+          countdown: '00:00:00'
+        };
+      }
+      const totalSec = Math.floor(diffMs / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const countdown = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      if (h < 6) {
+        return { aura: 'aura-coral', label: 'MENDESAK', pill: 'bg-[#c24d4d]/15 text-[#c24d4d] dark:text-rose-300', countdown };
+      }
+      if (h < 24) {
+        return { aura: 'aura-amber', label: 'DEKAT', pill: 'bg-[#c97a2b]/15 text-[#c97a2b] dark:text-amber-300', countdown };
+      }
+      return { aura: 'aura-emerald', label: 'AMAN', pill: 'bg-sage-accent/10 dark:bg-sage-mint/15 text-sage-accent dark:text-sage-mint', countdown };
+    }
+
+    function tickCountdowns() {
+      state.tasks.forEach(t => {
+        const el = document.getElementById(`cd-${t.id}`);
+        if (el) el.textContent = getUrgency(t.deadline).countdown;
+      });
+    }
+
+    // Navigation Tabs
+    function switchTab(tab) {
+      activeTab = tab;
+      ['fokus', 'backlog', 'insight'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tab);
+      });
+
+      const idx = tab === 'fokus' ? 0 : tab === 'backlog' ? 1 : 2;
+      document.getElementById('dock-pill').style.transform = `translateX(${idx * 100}%)`;
+
+      document.querySelectorAll('.dock-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-white dark:text-pine-950 transition-colors'
+          : 'dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-muted-nature transition-colors';
+      });
+
+      if (tab === 'backlog') renderBacklog();
+      if (tab === 'insight') renderInsight();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Render All
+    function renderAll() {
+      renderMood();
+      renderFocus();
+      renderBacklog();
+      renderInsight();
+      const backlogCount = state.tasks.filter(t => !t.isFocus).length;
+      document.getElementById('dock-backlog-badge').textContent = backlogCount;
+    }
+
+    function renderFocus() {
+      const focusTasks = state.tasks.filter(t => t.isFocus);
+      document.getElementById('focus-slot-badge').textContent = `${focusTasks.length}/${MAX_FOCUS} Terisi`;
+
+      const progress = Math.min(3, state.completedCount) / 3;
+      const circ = 188.5;
+      document.getElementById('hero-ring-progress').style.strokeDashoffset = circ * (1 - progress);
+      document.getElementById('hero-ring-text').textContent = `${Math.min(99, state.completedCount)}/3`;
+
+      const list = document.getElementById('focus-list');
+      list.innerHTML = '';
+
+      focusTasks.forEach(task => {
+        const u = getUrgency(task.deadline);
+        const pct = Math.min(100, Math.round((task.doneSteps / Math.max(1, task.totalSteps)) * 100));
+        const dotColor = u.aura === 'aura-coral'
+          ? 'bg-[#c24d4d] shadow-[0_0_8px_#c24d4d]'
+          : u.aura === 'aura-amber'
+            ? 'bg-[#c97a2b] shadow-[0_0_8px_#c97a2b]'
+            : 'bg-sage-accent dark:bg-sage-mint shadow-[0_0_8px_rgba(92,214,169,0.85)]';
+
+        const card = document.createElement('div');
+        card.className = `glass-card card-spring rounded-[1.6rem] p-4 ${u.aura} animate-soft-rise`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-semibold tracking-wider ${u.pill}">
+                  <span class="status-dot ${dotColor}"></span>${u.label}
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-900/5 dark:bg-white/5 text-muted-nature">${escapeHtml(task.category)}</span>
+              </div>
+              <h4 class="font-display font-bold text-[15px] leading-snug">${escapeHtml(task.title)}</h4>
+            </div>
+            <button onclick="completeTask('${task.id}')" title="Tandai Selesai"
+              class="shrink-0 w-11 h-11 rounded-full border-2 border-sage-accent/30 dark:border-sage-mint/35 hover:bg-sage-accent dark:hover:bg-sage-mint hover:text-white dark:hover:text-pine-950 flex items-center justify-center transition active:scale-90">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Mini Progress Bar -->
+          <div class="mt-3">
+            <div class="flex items-center justify-between text-[10px] text-muted-nature mb-1">
+              <span>Progres sesi</span>
+              <span class="font-mono font-semibold">${task.doneSteps}/${task.totalSteps} (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-emerald-900/10 dark:bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-sage-accent dark:bg-sage-mint transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="mt-3.5 pt-3 border-t border-emerald-900/10 dark:border-emerald-200/10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs">⏳</span>
+              <span id="cd-${task.id}" class="font-mono text-xs font-semibold">${u.countdown}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="moveToBacklog('${task.id}')" title="Pindah ke Backlog"
+                class="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-emerald-900/5 dark:bg-white/10 text-[10px] font-semibold text-muted-nature hover:opacity-80 transition active:scale-95">
+                ↓ Backlog
+              </button>
+              <button onclick="openZenModal('${task.id}')"
+                class="min-h-[38px] px-3 py-1.5 rounded-xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 text-[11px] font-semibold shadow-sm active:scale-95 transition">
+                Paksa Mulai
+              </button>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      // Empty Slot Placeholders (clicking opens modal in "focus" mode)
+      const emptyCount = MAX_FOCUS - focusTasks.length;
+      for (let i = 0; i < emptyCount; i++) {
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.onclick = () => openAddSheet('focus');
+        slot.className = 'w-full rounded-[1.6rem] p-5 border-2 border-dashed border-sage-accent/25 dark:border-sage-mint/25 bg-white/30 dark:bg-white/5 hover:border-sage-accent/55 dark:hover:border-sage-mint/55 flex flex-col items-center justify-center gap-1 transition active:scale-[0.99]';
+        slot.innerHTML = `
+          <span class="font-display text-xs font-bold text-sage-accent dark:text-sage-mint">+ Slot Fokus Kosong</span>
+          <span class="text-[11px] text-muted-nature">Tambah fokus baru atau tarik dari Backlog</span>
+        `;
+        list.appendChild(slot);
+      }
+    }
+
+    function completeTask(id) {
+      const idx = state.tasks.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const t = state.tasks[idx];
+      state.tasks.splice(idx, 1);
+      state.completedCount += 1;
+      saveState();
+      launchConfetti();
+      playChime();
+      renderAll();
+      showToast(`Selesai: "${t.title}"`, '🌿');
+    }
+
+    function moveToBacklog(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.isFocus = false;
+      saveState();
+      renderAll();
+      showToast('Dipindahkan ke Backlog', '📥');
+    }
+
+    function promoteToFocus(id) {
+      const focusCount = state.tasks.filter(t => t.isFocus).length;
+      if (focusCount >= MAX_FOCUS) {
+        showToast('Slot Fokus penuh (3/3). Selesaikan atau turunkan dulu.', '🛡️');
+        return;
+      }
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.isFocus = true;
+      saveState();
+      renderAll();
+      showToast('Tugas naik ke Fokus Utama!', '🌿');
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast('Tugas dihapus', '🗑️');
+    }
+
+    // Backlog
+    function setBacklogFilter(cat) {
+      backlogFilter = cat;
+      renderBacklog();
+    }
+
+    function renderBacklog() {
+      const all = state.tasks.filter(t => !t.isFocus);
+      const filterEl = document.getElementById('backlog-filters');
+      filterEl.innerHTML = CATEGORIES.map(cat => {
+        const count = cat === 'Semua' ? all.length : all.filter(t => t.category === cat).length;
+        const active = backlogFilter === cat;
+        return `
+          <button onclick="setBacklogFilter('${cat}')"
+            class="shrink-0 min-h-[38px] px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition active:scale-95 ${
+              active
+                ? 'bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950'
+                : 'glass-card text-muted-nature'
+            }">
+            <span>${cat}</span>
+            <span class="text-[9px] font-mono opacity-80">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      const q = (document.getElementById('backlog-search').value || '').trim().toLowerCase();
+      let filtered = [...all].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+      if (backlogFilter !== 'Semua') filtered = filtered.filter(t => t.category === backlogFilter);
+      if (q) filtered = filtered.filter(t => t.title.toLowerCase().includes(q) || t.category.toLowerCase().includes(q));
+
+      const list = document.getElementById('backlog-list');
+      const empty = document.getElementById('backlog-empty');
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      filtered.forEach(task => {
+        const u = getUrgency(task.deadline);
+        const row = document.createElement('div');
+        row.className = 'glass-card rounded-2xl p-4 flex items-center justify-between gap-2.5 animate-soft-rise';
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-semibold ${u.pill}">${u.label}</span>
+              <span class="text-[10px] font-medium text-muted-nature">${escapeHtml(task.category)}</span>
+              <span id="cd-${task.id}" class="text-[10px] font-mono text-muted-nature">· ${u.countdown}</span>
+            </div>
+            <p class="text-xs font-semibold truncate">${escapeHtml(task.title)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="deleteTask('${task.id}')" title="Hapus"
+              class="w-10 h-10 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold active:scale-90 transition">
+              ✕
+            </button>
+            <button onclick="promoteToFocus('${task.id}')"
+              class="min-h-[40px] px-3 py-2 rounded-full bg-sage-accent/10 dark:bg-sage-mint/15 text-sage-accent dark:text-sage-mint hover:bg-sage-accent hover:text-white dark:hover:bg-sage-mint dark:hover:text-pine-950 text-[10px] font-semibold transition active:scale-95">
+              Naikkan
+            </button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // Insight
+    function renderInsight() {
+      document.getElementById('stat-sessions').textContent = state.sessionsCompleted;
+      document.getElementById('stat-minutes').textContent = state.focusMinutesTotal;
+      document.getElementById('stat-done').textContent = state.completedCount;
+
+      const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      const entries = [];
+      let totalWeek = 0;
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const key = getDayKey(dt);
+        const val = (state.weeklyMinutes && state.weeklyMinutes[key]) ? state.weeklyMinutes[key] : 0;
+        totalWeek += val;
+        entries.push({ label: dayNames[dt.getDay()], value: val, isToday: i === 0 });
+      }
+      document.getElementById('weekly-total').textContent = `${totalWeek} mnt`;
+      const maxVal = Math.max(30, ...entries.map(e => e.value));
+
+      document.getElementById('weekly-chart').innerHTML = entries.map(e => {
+        const hPct = Math.max(8, Math.round((e.value / maxVal) * 100));
+        return `
+          <button type="button" onclick="this.classList.toggle('is-active')"
+            class="chart-bar-wrap relative flex-1 flex flex-col items-center h-full justify-end gap-1.5 outline-none group">
+            <span class="chart-tooltip absolute -top-2 px-1.5 py-0.5 rounded-md bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 text-[9px] font-mono font-semibold shadow-sm whitespace-nowrap">
+              ${e.value}m
+            </span>
+            <span class="text-[9px] font-mono font-semibold text-muted-nature">${e.value}</span>
+            <div class="w-full rounded-t-xl rounded-b-md transition-all duration-500 ${
+              e.isToday
+                ? 'bg-sage-accent dark:bg-sage-mint shadow-[0_0_12px_rgba(92,214,169,0.35)]'
+                : 'bg-sage-accent/25 dark:bg-sage-mint/25 group-hover:bg-sage-accent/55 dark:group-hover:bg-sage-mint/55'
+            }" style="height:${hPct}%"></div>
+            <span class="text-[10px] font-medium ${e.isToday ? 'text-sage-accent dark:text-sage-mint' : 'text-muted-nature'}">${e.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const badges = [
+        { icon: '🌱', title: 'Langkah Pertama', desc: 'Selesaikan 1 tugas', ok: state.completedCount >= 1 },
+        { icon: '🔥', title: 'Konsisten 3x', desc: '3 sesi fokus selesai', ok: state.sessionsCompleted >= 3 },
+        { icon: '🛡️', title: 'Anti-Kelabakan', desc: 'Menjaga maks. 3 fokus', ok: state.tasks.filter(t => t.isFocus).length <= 3 },
+        { icon: '🌿', title: 'Zen Master', desc: 'Total ≥ 60 menit fokus', ok: state.focusMinutesTotal >= 60 },
+        { icon: '🏔️', title: 'Penakluk 3 Fokus', desc: 'Selesaikan ≥ 3 tugas', ok: state.completedCount >= 3 }
+      ];
+
+      document.getElementById('badges-grid').innerHTML = badges.map(b => `
+        <div class="rounded-2xl p-3 border text-center transition ${
+          b.ok
+            ? 'bg-sage-accent/10 dark:bg-sage-mint/15 border-sage-accent/25 dark:border-sage-mint/30'
+            : 'bg-emerald-900/5 dark:bg-white/5 border-transparent opacity-45 grayscale'
+        }">
+          <div class="text-xl mb-1">${b.icon}</div>
+          <p class="font-display text-[11px] font-bold leading-tight">${b.title}</p>
+          <p class="text-[9px] text-muted-nature mt-0.5">${b.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    // Dual-Mode Add Sheet (Focus vs Backlog)
+    function setSheetTarget(target) {
+      sheetTarget = target;
+      const focusCount = state.tasks.filter(t => t.isFocus).length;
+      const isFocusFull = target === 'focus' && focusCount >= MAX_FOCUS;
+
+      const badge = document.getElementById('sheet-mode-badge');
+      const title = document.getElementById('sheet-title');
+      const warn = document.getElementById('sheet-full-warning');
+      const submitBtn = document.getElementById('sheet-submit-btn');
+      const btnFocus = document.getElementById('target-btn-focus');
+      const btnBacklog = document.getElementById('target-btn-backlog');
+
+      if (target === 'focus') {
+        badge.innerHTML = '🌿 Fokus Hari Ini';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint';
+        title.textContent = 'Tambah Fokus Hari Ini';
+        warn.classList.toggle('hidden', !isFocusFull);
+
+        btnFocus.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 shadow-sm';
+        btnBacklog.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-muted-nature';
+
+        submitBtn.className = isFocusFull
+          ? 'w-full min-h-[48px] py-3.5 rounded-2xl bg-amber-600 dark:bg-amber-400 text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition'
+          : 'w-full min-h-[48px] py-3.5 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition';
+        submitBtn.textContent = isFocusFull ? 'Simpan ke Backlog (Fokus Penuh)' : 'Simpan ke Fokus Hari Ini';
+      } else {
+        badge.innerHTML = '📥 Catat Cepat Backlog';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-amber-500/15 text-amber-700 dark:text-amber-300';
+        title.textContent = 'Catat Cepat ke Backlog';
+        warn.classList.add('hidden');
+
+        btnBacklog.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-amber-600 dark:bg-amber-400 text-white dark:text-pine-950 shadow-sm';
+        btnFocus.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-muted-nature';
+
+        submitBtn.className = 'w-full min-h-[48px] py-3.5 rounded-2xl bg-amber-600 dark:bg-amber-400 text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition';
+        submitBtn.textContent = 'Simpan ke Backlog';
+      }
+    }
+
+    function openAddSheet(target = 'focus') {
+      setQuickDeadline(target === 'focus' ? 8 : 24);
+      document.getElementById('input-title').value = '';
+      setSheetTarget(target);
+      document.getElementById('add-sheet').classList.remove('hidden');
+      setTimeout(() => document.getElementById('input-title').focus(), 100);
+    }
+
+    function closeAddSheet() {
+      document.getElementById('add-sheet').classList.add('hidden');
+    }
+
+    function setQuickDeadline(hours) {
+      const dt = new Date(Date.now() + hours * 3600000);
+      const localIso = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      document.getElementById('input-deadline').value = localIso;
+    }
+
+    function handleAddTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('input-title').value.trim();
+      const category = document.getElementById('input-category').value;
+      const deadlineVal = document.getElementById('input-deadline').value;
+      if (!title || !deadlineVal) return;
+
+      const focusCount = state.tasks.filter(t => t.isFocus).length;
+      const wantFocus = sheetTarget === 'focus';
+      const isFocus = wantFocus && focusCount < MAX_FOCUS;
+
+      state.tasks.push({
+        id: 't-' + Date.now(),
+        title,
+        category,
+        deadline: new Date(deadlineVal).toISOString(),
+        isFocus,
+        doneSteps: 0,
+        totalSteps: 3
+      });
+
+      saveState();
+      closeAddSheet();
+      renderAll();
+
+      if (wantFocus && !isFocus) {
+        showToast('Slot Fokus 3/3 — disimpan ke Backlog', '📥');
+      } else if (isFocus) {
+        showToast('Ditambahkan ke Fokus Hari Ini', '🌿');
+      } else {
+        showToast('Dicatat cepat ke Backlog', '📥');
+      }
+    }
+
+    // Settings Sheet & Two-Step Reset Demo Modal
+    function openSettingsSheet() {
+      document.getElementById('settings-sheet').classList.remove('hidden');
+    }
+    function closeSettingsSheet() {
+      document.getElementById('settings-sheet').classList.add('hidden');
+    }
+    function openResetConfirm() {
+      closeSettingsSheet();
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+    function closeResetConfirm() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+    function confirmResetDemo() {
+      state = getDefaultState();
+      saveState();
+      applyTheme();
+      renderAll();
+      closeResetConfirm();
+      showToast('Semua data telah dikosongkan', '↺');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fokus3-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh', '💾');
+    }
+
+    // Zen Focus Chamber
+    function openZenModal(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      zenTaskId = taskId;
+      document.getElementById('zen-task-title').textContent = t.title;
+      document.getElementById('zen-task-cat').textContent = t.category;
+
+      const defaultMin = getMoodMeta(state.mood).dur;
+      setZenDuration(defaultMin);
+      zenPromptIdx = 0;
+      document.getElementById('zen-prompt').textContent = CALM_PROMPTS[0];
+      document.getElementById('zen-modal').classList.remove('hidden');
+
+      if (zenPromptId) clearInterval(zenPromptId);
+      zenPromptId = setInterval(() => {
+        zenPromptIdx = (zenPromptIdx + 1) % CALM_PROMPTS.length;
+        document.getElementById('zen-prompt').textContent = CALM_PROMPTS[zenPromptIdx];
+      }, 60000);
+    }
+
+    function closeZenModal() {
+      pauseZenTimer();
+      setAmbientSound('off');
+      if (zenPromptId) clearInterval(zenPromptId);
+      zenPromptId = null;
+      document.getElementById('zen-modal').classList.add('hidden');
+    }
+
+    function setZenDuration(minutes) {
+      pauseZenTimer();
+      zenTotalSec = minutes * 60;
+      zenRemainSec = zenTotalSec;
+      document.querySelectorAll('.zen-dur-btn').forEach(btn => {
+        const active = Number(btn.dataset.dur) === minutes;
+        btn.className = active
+          ? 'zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-sage-mint text-pine-950 transition'
+          : 'zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold text-emerald-100/80 hover:text-white transition';
+      });
+      updateZenUI();
+    }
+
+    function updateZenUI() {
+      const m = String(Math.floor(zenRemainSec / 60)).padStart(2, '0');
+      const s = String(zenRemainSec % 60).padStart(2, '0');
+      document.getElementById('zen-timer-text').textContent = `${m}:${s}`;
+      const circ = 578.05;
+      const ratio = zenTotalSec > 0 ? zenRemainSec / zenTotalSec : 0;
+      document.getElementById('zen-progress-ring').style.strokeDashoffset = circ * (1 - ratio);
+    }
+
+    function toggleZenTimer() {
+      if (zenRunning) pauseZenTimer();
+      else startZenTimer();
+    }
+
+    function startZenTimer() {
+      if (zenRemainSec <= 0) zenRemainSec = zenTotalSec;
+      zenRunning = true;
+      document.getElementById('zen-play-btn').textContent = '⏸ Jeda';
+      document.getElementById('zen-state-label').textContent = 'Sedang fokus...';
+      document.getElementById('zen-orb-glow').classList.remove('zen-orb-paused');
+      document.getElementById('zen-ring-1').classList.remove('zen-concentric-paused');
+      document.getElementById('zen-ring-2').classList.remove('zen-concentric-paused');
+      zenTimerId = setInterval(() => {
+        zenRemainSec -= 1;
+        updateZenUI();
+        if (zenRemainSec <= 0) completeZenSession();
+      }, 1000);
+    }
+
+    function pauseZenTimer() {
+      zenRunning = false;
+      if (zenTimerId) clearInterval(zenTimerId);
+      zenTimerId = null;
+      document.getElementById('zen-play-btn').textContent = '▶ Mulai';
+      document.getElementById('zen-state-label').textContent = 'Dijeda';
+      document.getElementById('zen-orb-glow').classList.add('zen-orb-paused');
+      document.getElementById('zen-ring-1').classList.add('zen-concentric-paused');
+      document.getElementById('zen-ring-2').classList.add('zen-concentric-paused');
+    }
+
+    function addZenFiveMin() {
+      zenTotalSec += 300;
+      zenRemainSec += 300;
+      updateZenUI();
+      showToast('+5 menit ditambahkan', '⏱');
+    }
+
+    function resetZenTimer() {
+      pauseZenTimer();
+      zenRemainSec = zenTotalSec;
+      document.getElementById('zen-state-label').textContent = 'Siap memulai';
+      updateZenUI();
+    }
+
+    function completeZenSession() {
+      pauseZenTimer();
+      const minutes = Math.max(1, Math.round((zenTotalSec - zenRemainSec) / 60) || Math.round(zenTotalSec / 60));
+      state.sessionsCompleted += 1;
+      state.focusMinutesTotal += minutes;
+
+      const todayKey = getDayKey(new Date());
+      if (!state.weeklyMinutes) state.weeklyMinutes = {};
+      state.weeklyMinutes[todayKey] = (state.weeklyMinutes[todayKey] || 0) + minutes;
+
+      const t = state.tasks.find(x => x.id === zenTaskId);
+      if (t && t.doneSteps < t.totalSteps) t.doneSteps += 1;
+
+      saveState();
+      launchConfetti();
+      playChime();
+      renderAll();
+      closeZenModal();
+      showToast(`Sesi selesai! +${minutes} menit fokus`, '🌿');
+    }
+
+    // Web Audio API: Soft Chime & Ambient Sounds
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playChime() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const freqs = [440, 554.37, 659.25];
+        freqs.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + i * 0.14 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.95);
+        });
+      } catch (e) {}
+    }
+
+    function stopAmbient() {
+      ambientNodes.forEach(n => {
+        try {
+          if (n.stop) n.stop();
+          if (n.disconnect) n.disconnect();
+        } catch (e) {}
+      });
+      ambientNodes = [];
+      ambientGain = null;
+    }
+
+    function updateAmbientVolume(val) {
+      if (!ambientGain) return;
+      const ratio = Number(val) / 100;
+      ambientGain.gain.value = currentSound === 'drone' ? ratio * 0.12 : ratio * 0.3;
+    }
+
+    function setAmbientSound(type) {
+      currentSound = type;
+      document.querySelectorAll('.zen-sound-btn').forEach(btn => {
+        const active = btn.dataset.sound === type;
+        btn.className = active
+          ? 'zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sage-mint text-pine-950 transition'
+          : 'zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition';
+      });
+      const eqEl = document.getElementById('zen-eq');
+      if (eqEl) eqEl.classList.toggle('eq-active', type !== 'off');
+      stopAmbient();
+      if (type === 'off') return;
+
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const volRatio = Number(document.getElementById('zen-volume').value || 40) / 100;
+
+        if (type === 'rain' || type === 'wind') {
+          const bufferSize = ctx.sampleRate * 2;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (last + 0.04 * white) / 1.04;
+            last = data[i];
+            data[i] *= 2.4;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = type === 'rain' ? 'lowpass' : 'bandpass';
+          filter.frequency.value = type === 'rain' ? 920 : 420;
+
+          const gain = ctx.createGain();
+          gain.gain.value = volRatio * 0.3;
+          ambientGain = gain;
+
+          if (type === 'wind') {
+            const lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            lfo.frequency.value = 0.14;
+            lfoGain.gain.value = 180;
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+            lfo.start();
+            ambientNodes.push(lfo, lfoGain);
+          }
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start();
+          ambientNodes.push(src, filter, gain);
+        } else if (type === 'drone') {
+          const gain = ctx.createGain();
+          gain.gain.value = volRatio * 0.12;
+          ambientGain = gain;
+          gain.connect(ctx.destination);
+
+          [110, 164.81, 220].forEach(f => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            osc.connect(gain);
+            osc.start();
+            ambientNodes.push(osc);
+          });
+          ambientNodes.push(gain);
+        }
+      } catch (e) {}
+    }
+
+    // Toast
+    function showToast(text, icon = '🌿') {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-icon').textContent = icon;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Nature Leaf-Color Confetti
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#5cd6a9', '#2d8a68', '#1b6b50', '#d4a359', '#e6f2ec', '#8aa89a'];
+      const particles = Array.from({ length: 65 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 12,
+        vy: Math.random() * -11 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 90
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.3;
+          p.life -= 1;
+          ctx.globalAlpha = Math.max(0, p.life / 90);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+        });
+        ctx.globalAlpha = 1;
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      renderAll();
+      setInterval(tickCountdowns, 1000);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
