@@ -8,6 +8,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Fokus3" />
+  <!-- PWA Icons & Manifest -->
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+
   <title>Fokus3 (Anti-Kelabakan) — Biophilic Productivity &amp; Dompet</title>
 
   <!-- Google Fonts: Syne (Display), Outfit (UI & Body), Azeret Mono (Numbers & Timers) -->
@@ -3891,6 +3896,15 @@
       updateSmartFab();
       setInterval(tickCountdowns, 1000);
     });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then(reg => reg.update())
+          .catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
