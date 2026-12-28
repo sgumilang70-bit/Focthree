@@ -2,17 +2,13 @@
 <html lang="id" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#e6f0eb" />
-  <!-- PWA & Mobile App Optimization -->
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Fokus3" />
-  <title>Fokus3 (Anti-Kelabakan) — Biophilic Productivity</title>
+  <title>Fokus3 (Anti-Kelabakan) — Biophilic Productivity &amp; Dompet</title>
 
   <!-- Google Fonts: Syne (Display), Outfit (UI & Body), Azeret Mono (Numbers & Timers) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -93,17 +89,22 @@
       touch-action: manipulation;
     }
 
+    html {
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100svh;
       min-height: 100dvh;
       overscroll-behavior-y: none;
       font-family: 'Outfit', sans-serif;
       color: var(--text-main);
-      background: linear-gradient(165deg, var(--bg-grad-start) 0%, var(--bg-grad-mid) 52%, var(--bg-grad-end) 100%);
-      background-attachment: fixed;
-      transition: background 0.45s ease, color 0.35s ease;
-      overflow-x: hidden;
+      background: var(--bg-grad-mid);
+      transition: color 0.35s ease;
+      overflow-x: clip;
     }
 
     .font-mono {
@@ -132,6 +133,7 @@
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
+      background: linear-gradient(165deg, var(--bg-grad-start) 0%, var(--bg-grad-mid) 52%, var(--bg-grad-end) 100%);
     }
 
     .mist-orb {
@@ -375,6 +377,18 @@
       animation: softRise 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
+    /* Mobile-safe inputs & sheets */
+    input, select, textarea {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .sheet-panel {
+      max-height: calc(100dvh - max(1rem, env(safe-area-inset-top)));
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
     /* Confetti Canvas */
     #confetti-canvas {
       position: fixed;
@@ -417,7 +431,7 @@
   <!-- Main Mobile-First Container -->
   <div class="relative z-10 max-w-[480px] mx-auto min-h-[100dvh] flex flex-col px-4 safe-top safe-bottom-space">
 
-    <!-- Header (Optimized for Mobile) -->
+    <!-- Header -->
     <header class="flex items-center justify-between gap-2 mb-5">
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-sage-accent dark:bg-sage-mint flex items-center justify-center shadow-md shadow-emerald-900/15 dark:shadow-emerald-400/15">
@@ -434,21 +448,18 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- TOP "+" BUTTON: Specifically for "Tambah Fokus Hari Ini" -->
-        <button onclick="openAddSheet('focus')" aria-label="Tambah Fokus Hari Ini" title="Tambah Fokus Hari Ini"
+        <button type="button" onclick="openAddSheet('focus')" aria-label="Tambah Fokus Hari Ini" title="Tambah Fokus Hari Ini"
           class="glass-card h-9 sm:h-11 px-2.5 sm:px-3.5 rounded-full flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-sage-accent dark:text-sage-mint border-sage-accent/25 dark:border-sage-mint/30 active:scale-95 transition">
           <span class="text-sm sm:text-base leading-none font-bold">+</span>
           <span>Fokus</span>
         </button>
 
-        <!-- Settings Gear Button -->
-        <button onclick="openSettingsSheet()" aria-label="Pengaturan" title="Pengaturan"
+        <button type="button" onclick="openSettingsSheet()" aria-label="Pengaturan" title="Pengaturan"
           class="glass-card w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-sm sm:text-base active:scale-90 transition">
           <span>⚙️</span>
         </button>
 
-        <!-- Theme Toggle -->
-        <button id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Ganti Tema" title="Ganti Tema"
+        <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Ganti Tema" title="Ganti Tema"
           class="glass-card w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-sm sm:text-base active:scale-90 transition">
           <span id="theme-icon">🌙</span>
         </button>
@@ -458,7 +469,7 @@
     <!-- Main Views -->
     <main class="flex-1">
 
-      <!-- TAB 1: FOKUS -->
+      <!-- TAB 1: FOKUS (TUGAS) -->
       <section id="tab-fokus" class="space-y-4">
 
         <!-- Hero Status Card -->
@@ -501,21 +512,38 @@
               </span>
             </div>
             <div class="grid grid-cols-3 gap-2">
-              <button onclick="setMood('fire')" data-mood="fire"
+              <button type="button" onclick="setMood('fire')" data-mood="fire"
                 class="mood-btn min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition active:scale-95">
                 <span>⚡</span> On Fire
               </button>
-              <button onclick="setMood('calm')" data-mood="calm"
+              <button type="button" onclick="setMood('calm')" data-mood="calm"
                 class="mood-btn min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition active:scale-95">
                 <span>🙂</span> Santai
               </button>
-              <button onclick="setMood('tired')" data-mood="tired"
+              <button type="button" onclick="setMood('tired')" data-mood="tired"
                 class="mood-btn min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition active:scale-95">
                 <span>🥱</span> Capek
               </button>
             </div>
           </div>
         </div>
+
+        <!-- Compact Free Time Preview Banner -->
+        <button type="button" onclick="switchTab('aktivitas')"
+          class="w-full glass-card card-spring rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="text-xs">🗓️</span>
+              <span id="fokus-free-label" class="text-[10px] font-mono font-semibold uppercase tracking-wider text-sage-accent dark:text-sage-mint">
+                Waktu Kosong Hari Ini
+              </span>
+            </div>
+            <p id="fokus-free-summary" class="text-xs font-semibold truncate">Belum ada aktivitas — atur jadwalmu</p>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-full bg-sage-accent/10 dark:bg-sage-mint/15 text-sage-accent dark:text-sage-mint text-[10px] font-semibold">
+            Lihat →
+          </span>
+        </button>
 
         <!-- Section Title -->
         <div class="flex items-center justify-between px-1">
@@ -529,9 +557,8 @@
         <div id="focus-list" class="space-y-3"></div>
       </section>
 
-      <!-- TAB 2: BACKLOG -->
+      <!-- TAB 2: BACKLOG (TUGAS) -->
       <section id="tab-backlog" class="hidden space-y-4">
-        <!-- Quick Search -->
         <div class="glass-card rounded-2xl px-3.5 py-3 flex items-center gap-2.5">
           <svg class="w-4 h-4 text-muted-nature shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
@@ -540,13 +567,9 @@
             class="w-full bg-transparent text-xs font-medium outline-none placeholder:text-muted-nature/75" />
         </div>
 
-        <!-- Category Filter Pills -->
         <div id="backlog-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-        <!-- Backlog List -->
         <div id="backlog-list" class="space-y-2.5"></div>
 
-        <!-- Empty Backlog State -->
         <div id="backlog-empty" class="hidden glass-card rounded-[1.6rem] p-8 text-center">
           <div class="text-2xl mb-2">🍃</div>
           <p class="font-display font-bold text-sm">Backlog bersih &amp; lapang</p>
@@ -554,9 +577,339 @@
         </div>
       </section>
 
-      <!-- TAB 3: INSIGHT -->
+      <!-- TAB 3: AKTIVITAS SEHARI-HARI & WAKTU KOSONG -->
+      <section id="tab-aktivitas" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="setActivityDayFilter('weekday')" id="act-day-weekday"
+            class="min-h-[42px] py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>💼</span> Weekday <span class="text-[10px] opacity-75">(Sen–Jum)</span>
+          </button>
+          <button type="button" onclick="setActivityDayFilter('weekend')" id="act-day-weekend"
+            class="min-h-[42px] py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>🌤️</span> Weekend <span class="text-[10px] opacity-75">(Sab–Min)</span>
+          </button>
+        </div>
+
+        <div class="glass-card hero-sheen rounded-[1.8rem] p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-sage-accent dark:text-sage-mint mb-1">
+                Waktu Kosong Untuk Tugas
+              </p>
+              <h2 id="free-time-total" class="font-display font-extrabold text-2xl leading-none">17j 0m</h2>
+              <p id="free-time-window-label" class="text-[11px] text-muted-nature mt-1.5">
+                Dari jam aktif 05:00 – 22:00
+              </p>
+            </div>
+            <button type="button" onclick="openActivityWindowSheet()" title="Atur Jam Aktif"
+              class="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-900/5 dark:bg-white/10 text-[10px] font-mono font-semibold text-muted-nature active:scale-95 transition">
+              ⚙️ Jam Aktif
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[10px] text-muted-nature mb-1">
+              <span id="busy-hours-label">Terjadwal: 0j</span>
+              <span id="free-pct-label" class="font-mono font-semibold text-sage-accent dark:text-sage-mint">100% Luang</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-sage-accent/20 dark:bg-sage-mint/20 overflow-hidden">
+              <div id="busy-bar-fill" class="h-full rounded-full bg-amber-600 dark:bg-amber-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-emerald-900/10 dark:border-emerald-200/10">
+            <p class="text-[11px] font-semibold text-muted-nature mb-2">Slot jam kosong yang bisa dipakai:</p>
+            <div id="free-slots-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between px-1">
+          <h3 id="act-list-title" class="font-display font-bold text-sm tracking-tight">Aktivitas Weekday</h3>
+          <button type="button" onclick="openActivitySheet()"
+            class="px-3 py-1.5 rounded-full bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 text-[11px] font-semibold active:scale-95 transition">
+            + Aktivitas
+          </button>
+        </div>
+
+        <div id="activity-list" class="space-y-2.5"></div>
+
+        <div id="activity-empty" class="hidden glass-card rounded-[1.6rem] p-8 text-center">
+          <div class="text-2xl mb-2">🕰️</div>
+          <p class="font-display font-bold text-sm">Belum ada aktivitas terjadwal</p>
+          <p class="text-xs text-muted-nature mt-1">Tambahkan kelas, jogging pagi, cuci motor, atau rutinitas lainnya agar waktu kosong langsung terhitung.</p>
+        </div>
+      </section>
+
+      <!-- TAB 4: DOMPET (KEUANGAN PRIBADI) -->
+      <section id="tab-dompet" class="hidden space-y-4">
+
+        <!-- Hero Balance & Safe-to-Spend Card -->
+        <div class="glass-card hero-sheen rounded-[1.8rem] p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-sage-accent dark:text-sage-mint mb-1">
+                Saldo Bebas (Non-Darurat)
+              </p>
+              <h2 id="fin-total-balance" class="font-display font-extrabold text-2xl leading-none">Rp0</h2>
+              <p id="fin-safe-daily" class="text-[11px] text-muted-nature mt-1.5">
+                Aman dipakai: <span class="font-mono font-semibold text-sage-accent dark:text-sage-mint">Rp0/hari</span>
+              </p>
+            </div>
+            <button type="button" onclick="openGuideSheet()"
+              class="shrink-0 px-3 py-1.5 rounded-xl bg-sage-accent/15 dark:bg-sage-mint/20 text-[10px] font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition flex items-center gap-1">
+              <span>📖</span> Panduan
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-emerald-900/10 dark:border-emerald-200/10">
+            <div class="rounded-2xl bg-emerald-500/10 p-3">
+              <p class="text-[10px] font-medium text-muted-nature">Masuk Bulan Ini</p>
+              <p id="fin-month-income" class="font-mono font-semibold text-sm text-sage-accent dark:text-sage-mint mt-0.5">Rp0</p>
+            </div>
+            <div class="rounded-2xl bg-rose-500/10 p-3">
+              <p class="text-[10px] font-medium text-muted-nature">Keluar Bulan Ini</p>
+              <p id="fin-month-expense" class="font-mono font-semibold text-sm text-rose-700 dark:text-rose-300 mt-0.5">Rp0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency Fund Tracker -->
+        <div class="glass-card rounded-[1.6rem] p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">🛡️</span>
+                <h3 class="font-display font-bold text-sm">Dana Darurat</h3>
+              </div>
+              <p id="fin-em-subtitle" class="text-[10px] text-muted-nature mt-0.5 font-mono">Rp0 / Rp4.500.000 (0%)</p>
+            </div>
+            <button type="button" onclick="openEmergencySheet()"
+              class="px-2.5 py-1.5 rounded-xl bg-emerald-900/5 dark:bg-white/10 text-[10px] font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition">
+              Atur / Setor
+            </button>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-emerald-900/10 dark:bg-white/10 overflow-hidden">
+            <div id="fin-em-bar" class="h-full rounded-full bg-gradient-to-r from-sage-accent to-sage-mint transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Utang & Piutang (Teman) Card -->
+        <div class="glass-card rounded-[1.6rem] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">🤝</span>
+                <h3 class="font-display font-bold text-sm">Utang &amp; Piutang</h3>
+              </div>
+              <p class="text-[10px] text-muted-nature mt-0.5">Terpisah dari pemasukan &amp; pengeluaran bulanan</p>
+            </div>
+            <button type="button" onclick="openDebtSheet()"
+              class="px-2.5 py-1.5 rounded-xl bg-sage-accent/15 dark:bg-sage-mint/20 text-[10px] font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition">
+              + Catat
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-emerald-500/10 p-3">
+              <p class="text-[10px] font-medium text-muted-nature">Piutang (Di Teman)</p>
+              <p id="fin-total-receivable" class="font-mono font-semibold text-sm text-sage-accent dark:text-sage-mint mt-0.5">Rp0</p>
+            </div>
+            <div class="rounded-2xl bg-amber-500/10 p-3">
+              <p class="text-[10px] font-medium text-muted-nature">Utang (Harus Bayar)</p>
+              <p id="fin-total-debt" class="font-mono font-semibold text-sm text-amber-700 dark:text-amber-300 mt-0.5">Rp0</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span id="fin-debt-count" class="text-[10px] font-mono text-muted-nature">0 catatan aktif</span>
+            <button type="button" onclick="toggleShowPaidDebts()" id="btn-toggle-paid-debts"
+              class="hidden text-[10px] font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition">
+              Tampilkan Lunas
+            </button>
+          </div>
+
+          <div id="fin-debt-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Keluarga / Berbagi (Optional / Low-Clutter) -->
+        <div id="fin-family-collapsed" class="w-full">
+          <button type="button" onclick="toggleFamilyCard(true)"
+            class="w-full glass-card card-spring rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-left">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm">🤍</span>
+              <span class="text-xs font-medium text-muted-nature truncate">Berbagi Keluarga (Orang Tua / Saudara)</span>
+            </div>
+            <span class="shrink-0 text-[10px] font-semibold text-sage-accent dark:text-sage-mint">Tampilkan →</span>
+          </button>
+        </div>
+
+        <div id="fin-family-card" class="hidden glass-card rounded-[1.6rem] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">🤍</span>
+                <h3 class="font-display font-bold text-sm">Keluarga / Berbagi</h3>
+              </div>
+              <p class="text-[10px] text-muted-nature mt-0.5">Catatan kontribusi orang tua &amp; saudara</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openTxSheet('Keluarga / Berbagi')"
+                class="px-2.5 py-1.5 rounded-xl bg-sage-accent/15 dark:bg-sage-mint/20 text-[10px] font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition">
+                + Beri
+              </button>
+              <button type="button" onclick="toggleFamilyCard(false)" title="Sembunyikan kartu"
+                class="px-2 py-1.5 rounded-xl bg-emerald-900/5 dark:bg-white/10 text-[10px] font-semibold text-muted-nature active:scale-95 transition">
+                Sembunyikan
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-emerald-500/10 p-3">
+              <p class="text-[10px] font-medium text-muted-nature">Bulan Ini</p>
+              <p id="fin-family-month" class="font-mono font-semibold text-sm text-sage-accent dark:text-sage-mint mt-0.5">Rp0</p>
+            </div>
+            <div class="rounded-2xl bg-teal-500/10 p-3">
+              <p class="text-[10px] font-medium text-muted-nature">Total Semua</p>
+              <p id="fin-family-total" class="font-mono font-semibold text-sm text-teal-700 dark:text-teal-300 mt-0.5">Rp0</p>
+            </div>
+          </div>
+
+          <div id="fin-family-breakdown" class="grid grid-cols-3 gap-2 text-center pt-1"></div>
+        </div>
+
+        <!-- Accounts / Sources of Funds -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="font-display font-bold text-sm tracking-tight">Sumber Dana</h3>
+            <button type="button" onclick="openAccountSheet()"
+              class="text-[11px] font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition">
+              + Kelola
+            </button>
+          </div>
+          <div id="fin-accounts-row" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Kebutuhan & Keinginan (Rencana Belanja) -->
+        <div class="glass-card rounded-[1.8rem] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-bold text-sm tracking-tight">Kebutuhan &amp; Keinginan</h3>
+              <p class="text-[10px] text-muted-nature">Sinkron otomatis dengan kartu Rencana Belanja di Insight</p>
+            </div>
+            <button type="button" onclick="openPlanSheet()"
+              class="px-3 py-1.5 rounded-full bg-sage-accent text-white text-[11px] font-semibold shadow-sm active:scale-95 transition">
+              + Tambah
+            </button>
+          </div>
+
+          <!-- Ringkasan Subtotal -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-2xl bg-emerald-900/5 dark:bg-white/5 p-2.5 text-center">
+              <p class="text-[9px] font-medium text-muted-nature">Rutin</p>
+              <p id="plan-sum-rutin" class="font-mono font-semibold text-xs mt-0.5 truncate">Rp0</p>
+            </div>
+            <div class="rounded-2xl bg-emerald-900/5 dark:bg-white/5 p-2.5 text-center">
+              <p class="text-[9px] font-medium text-muted-nature">Non-Rutin</p>
+              <p id="plan-sum-nonrutin" class="font-mono font-semibold text-xs mt-0.5 truncate">Rp0</p>
+            </div>
+            <div class="rounded-2xl bg-amber-500/10 dark:bg-amber-400/10 p-2.5 text-center">
+              <p class="text-[9px] font-medium text-amber-800 dark:text-amber-300">Wishlist</p>
+              <p id="plan-sum-want" class="font-mono font-semibold text-xs text-amber-800 dark:text-amber-200 mt-0.5 truncate">Rp0</p>
+            </div>
+          </div>
+
+          <!-- Filter -->
+          <div class="flex items-center gap-1 bg-emerald-900/5 dark:bg-white/5 p-1 rounded-full overflow-x-auto no-scrollbar">
+            <button type="button" onclick="setPlanFilter('all')" data-pf="all" class="pf-btn flex-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition whitespace-nowrap">Semua</button>
+            <button type="button" onclick="setPlanFilter('rutin')" data-pf="rutin" class="pf-btn flex-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition whitespace-nowrap">Rutin</button>
+            <button type="button" onclick="setPlanFilter('nonrutin')" data-pf="nonrutin" class="pf-btn flex-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition whitespace-nowrap">Non-Rutin</button>
+            <button type="button" onclick="setPlanFilter('want')" data-pf="want" class="pf-btn flex-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition whitespace-nowrap">Wishlist</button>
+          </div>
+
+          <!-- Daftar Item -->
+          <div id="fin-plans-list" class="space-y-2"></div>
+
+          <div id="fin-plans-empty" class="hidden rounded-2xl border border-dashed border-emerald-900/15 dark:border-sage-mint/20 p-5 text-center">
+            <div class="text-xl mb-1">🛒</div>
+            <p class="text-xs font-semibold">Belum ada item di kategori ini</p>
+            <p class="text-[11px] text-muted-nature mt-0.5">Ketuk <strong>+ Tambah</strong> untuk mencatat kebutuhan rutin, non-rutin, atau wishlist.</p>
+          </div>
+        </div>
+
+        <!-- Transaction Filter & History -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="font-display font-bold text-sm tracking-tight">Riwayat Transaksi</h3>
+            <div class="flex items-center gap-1 bg-emerald-900/5 dark:bg-white/5 p-1 rounded-full">
+              <button type="button" onclick="setTxFilter('all')" data-txf="all" class="txf-btn px-2.5 py-1 rounded-full text-[10px] font-semibold transition">Semua</button>
+              <button type="button" onclick="setTxFilter('income')" data-txf="income" class="txf-btn px-2.5 py-1 rounded-full text-[10px] font-semibold transition">Masuk</button>
+              <button type="button" onclick="setTxFilter('expense')" data-txf="expense" class="txf-btn px-2.5 py-1 rounded-full text-[10px] font-semibold transition">Keluar</button>
+            </div>
+          </div>
+
+          <div id="fin-tx-list" class="space-y-2.5"></div>
+
+          <div id="fin-tx-empty" class="hidden glass-card rounded-[1.6rem] p-8 text-center">
+            <div class="text-2xl mb-2">💸</div>
+            <p class="font-display font-bold text-sm">Belum ada catatan transaksi</p>
+            <p class="text-xs text-muted-nature mt-1">Ketuk tombol <strong>+ Transaksi</strong> di kanan bawah untuk mulai mencatat pemasukan atau pengeluaran.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: INSIGHT -->
       <section id="tab-insight" class="hidden space-y-4">
-        <!-- 3 Metric Mini-Cards -->
+
+        <!-- Ringkasan Terpadu Lintas-Variabel -->
+        <div class="glass-card hero-sheen rounded-[1.8rem] p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-sage-accent dark:text-sage-mint mb-1">
+                Ringkasan Terpadu
+              </p>
+              <h3 class="font-display font-bold text-base leading-snug">Kondisi Hari Ini</h3>
+            </div>
+            <span id="sum-overall-badge" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+              Seimbang
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Fokus -->
+            <button type="button" onclick="switchTab('fokus')" class="text-left rounded-2xl bg-emerald-900/5 dark:bg-white/5 p-3 active:scale-[0.98] transition">
+              <p class="text-[10px] font-medium text-muted-nature">🌿 Fokus &amp; Energi</p>
+              <p id="sum-focus-val" class="font-mono font-semibold text-sm mt-1">0/3 Selesai</p>
+              <p id="sum-focus-sub" class="text-[10px] text-muted-nature mt-0.5 truncate">Energi: Santai</p>
+            </button>
+
+            <!-- Waktu Kosong -->
+            <button type="button" onclick="switchTab('aktivitas')" class="text-left rounded-2xl bg-emerald-900/5 dark:bg-white/5 p-3 active:scale-[0.98] transition">
+              <p class="text-[10px] font-medium text-muted-nature">🗓️ Waktu Kosong</p>
+              <p id="sum-free-val" class="font-mono font-semibold text-sm mt-1">0j</p>
+              <p id="sum-free-sub" class="text-[10px] text-muted-nature mt-0.5 truncate">Slot luang hari ini</p>
+            </button>
+
+            <!-- Saldo Aman -->
+            <button type="button" onclick="switchTab('dompet')" class="text-left rounded-2xl bg-emerald-900/5 dark:bg-white/5 p-3 active:scale-[0.98] transition">
+              <p class="text-[10px] font-medium text-muted-nature">💳 Aman Harian</p>
+              <p id="sum-safe-val" class="font-mono font-semibold text-sm text-sage-accent dark:text-sage-mint mt-1">Rp0/hr</p>
+              <p id="sum-safe-sub" class="text-[10px] text-muted-nature mt-0.5 truncate">Saldo: Rp0</p>
+            </button>
+
+            <!-- Kebutuhan vs Keinginan -->
+            <button type="button" onclick="switchTab('dompet')" class="text-left rounded-2xl bg-emerald-900/5 dark:bg-white/5 p-3 active:scale-[0.98] transition">
+              <p class="text-[10px] font-medium text-muted-nature">🛒 Rencana Belanja</p>
+              <p id="sum-need-val" class="font-mono font-semibold text-sm mt-1">Rp0</p>
+              <p id="sum-want-sub" class="text-[10px] text-amber-700 dark:text-amber-300 mt-0.5 truncate">Wishlist: Rp0</p>
+            </button>
+          </div>
+
+          <p id="sum-advice" class="text-[11px] text-muted-nature leading-relaxed pt-2 border-t border-emerald-900/10 dark:border-emerald-200/10">
+            Atur aktivitas, fokus, dan rencana belanjamu agar ritme tetap tenang.
+          </p>
+        </div>
+
         <div class="grid grid-cols-3 gap-2.5">
           <div class="glass-card rounded-2xl p-3.5 text-center">
             <p class="text-[10px] font-medium uppercase tracking-wider text-muted-nature">Total Sesi</p>
@@ -572,7 +925,6 @@
           </div>
         </div>
 
-        <!-- Interactive 7-Day Bar Chart -->
         <div class="glass-card rounded-[1.7rem] p-5">
           <div class="flex items-center justify-between mb-4">
             <div>
@@ -586,7 +938,6 @@
           <div id="weekly-chart" class="h-36 flex items-end justify-between gap-2 pt-4"></div>
         </div>
 
-        <!-- 5 Dynamic Achievement Badges -->
         <div class="glass-card rounded-[1.7rem] p-5">
           <h3 class="font-display font-bold text-sm mb-3">Lencana Pencapaian</h3>
           <div id="badges-grid" class="grid grid-cols-2 gap-2.5"></div>
@@ -596,44 +947,57 @@
     </main>
   </div>
 
-  <!-- BOTTOM-RIGHT FAB "+": Specifically for "Catat Cepat ke Backlog" -->
-  <div class="fixed safe-bottom-fab left-1/2 -translate-x-1/2 w-full max-w-[480px] pointer-events-none z-30 flex justify-end px-5">
-    <button onclick="openAddSheet('backlog')" aria-label="Catat Cepat ke Backlog" title="Catat Cepat ke Backlog"
-      class="pointer-events-auto h-14 pl-4 pr-4 rounded-full bg-amber-600 dark:bg-amber-400 text-white dark:text-pine-950 shadow-lg shadow-amber-900/25 dark:shadow-amber-400/20 flex items-center gap-2 active:scale-90 transition-transform">
+  <!-- BOTTOM-RIGHT SMART FAB -->
+  <div class="fixed safe-bottom-fab inset-x-0 mx-auto w-full max-w-[480px] pointer-events-none z-30 flex justify-end px-5">
+    <button type="button" id="smart-fab" onclick="handleSmartFab()" aria-label="Tambah Cepat" title="Tambah Cepat"
+      class="pointer-events-auto h-14 pl-4 pr-4 rounded-full bg-amber-600 dark:bg-amber-400 text-white dark:text-pine-950 shadow-lg shadow-amber-900/25 dark:shadow-amber-400/20 flex items-center gap-2 active:scale-90 transition-all">
       <span class="text-xl font-bold leading-none">+</span>
-      <span class="text-xs font-display font-bold tracking-tight">Backlog</span>
+      <span id="smart-fab-label" class="text-xs font-display font-bold tracking-tight">Backlog</span>
     </button>
   </div>
 
-  <!-- Floating Frosted Glass Bottom Dock -->
-  <nav class="fixed safe-bottom-dock left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[448px] z-30">
+  <!-- Floating Frosted Glass Bottom Dock (5 Tabs) -->
+  <nav class="fixed safe-bottom-dock inset-x-0 mx-auto w-[calc(100%-1rem)] max-w-[464px] z-30">
     <div class="glass-card rounded-full p-1.5 relative flex items-center">
       <div id="dock-pill"
-        class="absolute top-1.5 bottom-1.5 left-1.5 w-[calc(33.333%-4px)] rounded-full bg-sage-accent dark:bg-sage-mint transition-transform duration-300 ease-out shadow-sm">
+        class="absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/5)] rounded-full bg-sage-accent dark:bg-sage-mint transition-transform duration-300 ease-out shadow-sm">
       </div>
 
-      <button onclick="switchTab('fokus')" data-tab="fokus"
-        class="dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-white dark:text-pine-950 transition-colors">
-        <span>🌿</span><span>Fokus</span>
+      <button type="button" onclick="switchTab('fokus')" data-tab="fokus"
+        class="dock-btn relative z-10 flex-1 min-h-[44px] py-1.5 rounded-full text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 text-white dark:text-pine-950 transition-colors">
+        <span class="text-sm leading-none">🌿</span><span>Fokus</span>
       </button>
 
-      <button onclick="switchTab('backlog')" data-tab="backlog"
-        class="dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-muted-nature transition-colors">
-        <span>📥</span><span>Backlog</span>
-        <span id="dock-backlog-badge" class="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-emerald-900/10 dark:bg-white/15">0</span>
+      <button type="button" onclick="switchTab('backlog')" data-tab="backlog"
+        class="dock-btn relative z-10 flex-1 min-h-[44px] py-1.5 rounded-full text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 text-muted-nature transition-colors">
+        <span class="relative text-sm leading-none">
+          📥
+          <span id="dock-backlog-badge" class="absolute -top-1.5 -right-2.5 min-w-[14px] h-[14px] px-0.5 rounded-full text-[8px] font-mono bg-amber-600 text-white flex items-center justify-center leading-none">0</span>
+        </span>
+        <span>Backlog</span>
       </button>
 
-      <button onclick="switchTab('insight')" data-tab="insight"
-        class="dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-muted-nature transition-colors">
-        <span>📊</span><span>Insight</span>
+      <button type="button" onclick="switchTab('aktivitas')" data-tab="aktivitas"
+        class="dock-btn relative z-10 flex-1 min-h-[44px] py-1.5 rounded-full text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 text-muted-nature transition-colors">
+        <span class="text-sm leading-none">🗓️</span><span>Aktivitas</span>
+      </button>
+
+      <button type="button" onclick="switchTab('dompet')" data-tab="dompet"
+        class="dock-btn relative z-10 flex-1 min-h-[44px] py-1.5 rounded-full text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 text-muted-nature transition-colors">
+        <span class="text-sm leading-none">💳</span><span>Dompet</span>
+      </button>
+
+      <button type="button" onclick="switchTab('insight')" data-tab="insight"
+        class="dock-btn relative z-10 flex-1 min-h-[44px] py-1.5 rounded-full text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 text-muted-nature transition-colors">
+        <span class="text-sm leading-none">📊</span><span>Insight</span>
       </button>
     </div>
   </nav>
 
-  <!-- Quick-Add Task Bottom Sheet (Dual Mode: Fokus vs Backlog) -->
+  <!-- Quick-Add Task Bottom Sheet -->
   <div id="add-sheet" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeAddSheet()"></div>
-    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
       <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
 
       <div class="flex items-start justify-between mb-3">
@@ -643,16 +1007,14 @@
           </span>
           <h3 id="sheet-title" class="font-display font-bold text-lg">Tambah Fokus Hari Ini</h3>
         </div>
-        <button onclick="closeAddSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+        <button type="button" onclick="closeAddSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
       </div>
 
-      <!-- Full Slot Warning (shown when target=focus and 3/3 slots used) -->
       <div id="sheet-full-warning" class="hidden mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-600/30 text-amber-800 dark:text-amber-200 text-xs leading-relaxed">
         <strong>Slot Fokus penuh (3/3).</strong> Tugas ini akan otomatis diamankan ke <strong>Backlog</strong> agar kamu tetap tenang dan tidak kewalahan.
       </div>
 
       <form onsubmit="handleAddTask(event)" class="space-y-4">
-        <!-- Target Toggle inside Modal -->
         <div>
           <label class="block text-[11px] font-semibold text-muted-nature mb-1.5">Simpan ke</label>
           <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-emerald-900/5 dark:bg-white/5">
@@ -674,7 +1036,7 @@
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div>
+          <div class="min-w-0">
             <label for="input-category" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Kategori</label>
             <select id="input-category"
               class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
@@ -684,7 +1046,7 @@
               <option value="Karir">Karir</option>
             </select>
           </div>
-          <div>
+          <div class="min-w-0">
             <label for="input-deadline" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Deadline</label>
             <input id="input-deadline" type="datetime-local" required
               class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-[11px] font-mono outline-none" />
@@ -707,10 +1069,532 @@
     </div>
   </div>
 
-  <!-- Settings Bottom Sheet (Ekspor JSON & Reset Demo) -->
+  <!-- Add Activity Bottom Sheet -->
+  <div id="activity-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeActivitySheet()"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-teal-500/15 text-teal-700 dark:text-teal-300">
+            🗓️ Rutinitas Harian
+          </span>
+          <h3 class="font-display font-bold text-lg">Tambah Aktivitas</h3>
+        </div>
+        <button type="button" onclick="closeActivitySheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <form onsubmit="handleAddActivity(event)" class="space-y-4">
+        <div>
+          <label for="act-title" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Nama Aktivitas</label>
+          <input id="act-title" type="text" required placeholder="Misal: Jogging pagi, Kelas Fisika, Cuci motor..."
+            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm outline-none focus:border-sage-accent dark:focus:border-sage-mint transition" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="act-category" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Jenis</label>
+            <select id="act-category"
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+              <option value="Kelas">🎓 Kelas</option>
+              <option value="Olahraga">🏃 Olahraga</option>
+              <option value="Rumah">🛵 Rumah / Motor</option>
+              <option value="Istirahat">☕ Makan / Istirahat</option>
+              <option value="Lainnya">📌 Lainnya</option>
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="act-daytype" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Hari</label>
+            <select id="act-daytype"
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+              <option value="weekday">Weekday (Sen–Jum)</option>
+              <option value="weekend">Weekend (Sab–Min)</option>
+              <option value="everyday">Setiap Hari</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="act-start" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Jam Mulai</label>
+            <input id="act-start" type="time" required value="06:00"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="act-end" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Jam Selesai</label>
+            <input id="act-end" type="time" required value="07:00"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full min-h-[48px] py-3.5 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition">
+          Simpan Aktivitas
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Transaction Bottom Sheet -->
+  <div id="tx-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeTxSheet()"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+            💳 Catat Keuangan
+          </span>
+          <h3 class="font-display font-bold text-lg">Tambah Transaksi</h3>
+        </div>
+        <button type="button" onclick="closeTxSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <form onsubmit="handleAddTransaction(event)" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-emerald-900/5 dark:bg-white/5">
+          <button type="button" onclick="setTxType('expense')" id="tx-type-expense"
+            class="min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>↗️</span> Pengeluaran
+          </button>
+          <button type="button" onclick="setTxType('income')" id="tx-type-income"
+            class="min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>↙️</span> Pemasukan
+          </button>
+        </div>
+
+        <div>
+          <label for="tx-amount" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Nominal (Rp)</label>
+          <input id="tx-amount" type="number" min="1" step="1" required placeholder="Misal: 15000"
+            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm font-mono font-semibold outline-none focus:border-sage-accent dark:focus:border-sage-mint transition" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="tx-category" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Kategori</label>
+            <select id="tx-category" onchange="onTxCategoryChange()"
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="tx-account" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Sumber Dana</label>
+            <select id="tx-account"
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+            </select>
+          </div>
+        </div>
+
+        <div id="tx-family-fields" class="hidden grid grid-cols-2 gap-3 p-3 rounded-2xl bg-emerald-500/10 border border-sage-accent/20 dark:border-sage-mint/20">
+          <div class="min-w-0">
+            <label for="tx-recipient" class="block text-[10px] font-semibold text-muted-nature mb-1">Penerima</label>
+            <select id="tx-recipient"
+              class="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-white/80 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+              <option value="Orang Tua">Orang Tua</option>
+              <option value="Saudara">Saudara</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="tx-giving-type" class="block text-[10px] font-semibold text-muted-nature mb-1">Jenis Pemberian</label>
+            <select id="tx-giving-type"
+              class="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-white/80 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+              <option value="Rutin">Rutin</option>
+              <option value="Insidental">Insidental</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="tx-date" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Tanggal</label>
+            <input id="tx-date" type="date" required
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="tx-note" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Catatan (Opsional)</label>
+            <input id="tx-note" type="text" placeholder="Misal: Makan siang"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs outline-none" />
+          </div>
+        </div>
+
+        <button id="tx-submit-btn" type="submit"
+          class="w-full min-h-[48px] py-3.5 rounded-2xl bg-rose-600 text-white font-display font-bold text-sm shadow-md active:scale-[0.98] transition">
+          Simpan Pengeluaran
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Debt / Receivable Bottom Sheet -->
+  <div id="debt-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeDebtSheet()"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+            🤝 Utang &amp; Piutang
+          </span>
+          <h3 class="font-display font-bold text-lg">Catat Pinjam-Meminjam</h3>
+          <p class="text-[11px] text-muted-nature mt-0.5">Mengubah saldo dompet, tanpa mengganggu laporan masuk/keluar.</p>
+        </div>
+        <button type="button" onclick="closeDebtSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <form onsubmit="handleAddDebt(event)" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-emerald-900/5 dark:bg-white/5">
+          <button type="button" onclick="setDebtType('receivable')" id="debt-type-receivable"
+            class="min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>↗️</span> Teman Pinjam
+          </button>
+          <button type="button" onclick="setDebtType('debt')" id="debt-type-debt"
+            class="min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>↙️</span> Saya Pinjam
+          </button>
+        </div>
+
+        <div>
+          <label for="debt-person" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Nama Teman</label>
+          <input id="debt-person" type="text" required placeholder="Misal: Budi / Raka"
+            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm outline-none focus:border-sage-accent dark:focus:border-sage-mint transition" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="debt-amount" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Nominal (Rp)</label>
+            <input id="debt-amount" type="number" min="1" step="1" required placeholder="50000"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm font-mono font-semibold outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="debt-account" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Sumber Dana</label>
+            <select id="debt-account"
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="debt-date" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Tanggal Pinjam</label>
+            <input id="debt-date" type="date" required
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="debt-due" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Jatuh Tempo (Opsional)</label>
+            <input id="debt-due" type="date"
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="debt-note" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Catatan (Opsional)</label>
+          <input id="debt-note" type="text" placeholder="Misal: Talangan makan bareng / bensin"
+            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs outline-none" />
+        </div>
+
+        <button id="debt-submit-btn" type="submit"
+          class="w-full min-h-[48px] py-3.5 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition">
+          Simpan Piutang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Debt Repayment / Installment Bottom Sheet -->
+  <div id="debt-pay-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeDebtPaySheet()"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+            💸 Catat Cicilan / Pelunasan
+          </span>
+          <h3 id="debt-pay-title" class="font-display font-bold text-lg">Pembayaran</h3>
+          <p id="debt-pay-subtitle" class="text-xs text-muted-nature mt-0.5 font-mono">Sisa: Rp0</p>
+        </div>
+        <button type="button" onclick="closeDebtPaySheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <form onsubmit="handleDebtPayment(event)" class="space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="debt-pay-amount" class="block text-[11px] font-semibold text-muted-nature">Nominal (Rp)</label>
+            <button type="button" onclick="fillDebtPayFull()"
+              class="text-[10px] font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition">
+              Isi Nominal Lunas
+            </button>
+          </div>
+          <input id="debt-pay-amount" type="number" min="1" step="1" required
+            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm font-mono font-semibold outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="debt-pay-account" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Sumber Dana</label>
+            <select id="debt-pay-account"
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="debt-pay-date" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Tanggal</label>
+            <input id="debt-pay-date" type="date" required
+              class="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full min-h-[48px] py-3.5 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition">
+          Simpan Pembayaran
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Plan (Kebutuhan & Keinginan) Bottom Sheet -->
+  <div id="plan-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closePlanSheet()"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+            🛒 Rencana Belanja
+          </span>
+          <h3 class="font-display font-bold text-lg">Tambah Kebutuhan / Wishlist</h3>
+        </div>
+        <button type="button" onclick="closePlanSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <form onsubmit="handleAddPlan(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-muted-nature mb-1.5">Jenis Item</label>
+          <input id="plan-type-input" type="hidden" value="need" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="plan-type-need" onclick="setPlanTypeUI('need')"
+              class="min-h-[44px] rounded-xl text-xs font-semibold border transition bg-sage-accent text-white border-sage-accent">
+              Kebutuhan
+            </button>
+            <button type="button" id="plan-type-want" onclick="setPlanTypeUI('want')"
+              class="min-h-[44px] rounded-xl text-xs font-semibold border transition bg-emerald-900/5 dark:bg-white/5 border-emerald-900/10 dark:border-white/10">
+              Keinginan (Wishlist)
+            </button>
+          </div>
+        </div>
+
+        <div id="plan-kind-wrap">
+          <label class="block text-[11px] font-semibold text-muted-nature mb-1.5">Sifat Kebutuhan</label>
+          <select id="plan-kind-input"
+            class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs outline-none">
+            <option value="rutin">Rutin (misal: makan, bensin, kuota, listrik)</option>
+            <option value="nonrutin">Non-Rutin (misal: servis motor, alat kuliah, obat)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-muted-nature mb-1.5">Nama Item</label>
+          <input id="plan-title-input" type="text" required placeholder="Misal: Token listrik / Servis rem / Sepatu"
+            class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label class="block text-[11px] font-semibold text-muted-nature mb-1.5">Estimasi Harga (Rp)</label>
+            <input id="plan-price-input" type="number" min="0" step="100" required placeholder="50000"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm font-mono outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label class="block text-[11px] font-semibold text-muted-nature mb-1.5">Catatan (Opsional)</label>
+            <input id="plan-note-input" type="text" placeholder="Bulanan / Akhir bulan"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm outline-none" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full min-h-[48px] rounded-2xl bg-sage-accent text-white font-display font-bold text-sm shadow-md active:scale-[0.98] transition">
+          Simpan ke Daftar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Accounts / Sources Management Bottom Sheet -->
+  <div id="account-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeAccountSheet()"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+            🏦 Sumber Dana
+          </span>
+          <h3 class="font-display font-bold text-lg">Kelola Dompet &amp; Saldo Awal</h3>
+        </div>
+        <button type="button" onclick="closeAccountSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <div id="account-manage-list" class="space-y-2.5 mb-5"></div>
+
+      <form onsubmit="handleAddAccount(event)" class="pt-4 border-t border-emerald-900/10 dark:border-emerald-200/10 space-y-3">
+        <p class="text-xs font-display font-bold">Tambah Sumber Dana Baru</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="acc-new-name" type="text" required placeholder="Misal: GoPay / BNI"
+            class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs outline-none" />
+          <select id="acc-new-type"
+            class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-[#132a22] border border-emerald-900/10 dark:border-white/10 text-xs font-semibold outline-none">
+            <option value="cash">💵 Tunai / Cash</option>
+            <option value="bank">🏦 Bank</option>
+            <option value="ewallet">📱 E-Wallet</option>
+          </select>
+        </div>
+        <input id="acc-new-balance" type="number" min="0" step="1" placeholder="Saldo awal (Rp, opsional)"
+          class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+        <button type="submit"
+          class="w-full min-h-[46px] py-3 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-xs shadow-md active:scale-[0.98] transition">
+          + Tambah Sumber Dana
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Emergency Fund Bottom Sheet -->
+  <div id="emergency-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeEmergencySheet()"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+            🛡️ Dana Darurat
+          </span>
+          <h3 class="font-display font-bold text-lg">Atur Target &amp; Saldo</h3>
+          <p class="text-xs text-muted-nature mt-0.5">Pisahkan dari saldo harian agar tidak tergoda terpakai.</p>
+        </div>
+        <button type="button" onclick="closeEmergencySheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <form onsubmit="saveEmergencyFund(event)" class="space-y-4">
+        <div>
+          <label for="em-target" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Target Dana Darurat (Rp)</label>
+          <input id="em-target" type="number" min="0" step="1000" required
+            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm font-mono outline-none" />
+        </div>
+        <div>
+          <label for="em-balance" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Saldo Terkumpul Saat Ini (Rp)</label>
+          <input id="em-balance" type="number" min="0" step="1000" required
+            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-sm font-mono outline-none" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-medium text-muted-nature">Setor cepat:</span>
+          <button type="button" onclick="quickAddEmergency(50000)" class="px-2.5 py-1 rounded-full bg-sage-accent/15 dark:bg-sage-mint/20 text-[10px] font-mono font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition">+50rb</button>
+          <button type="button" onclick="quickAddEmergency(100000)" class="px-2.5 py-1 rounded-full bg-sage-accent/15 dark:bg-sage-mint/20 text-[10px] font-mono font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition">+100rb</button>
+          <button type="button" onclick="quickAddEmergency(250000)" class="px-2.5 py-1 rounded-full bg-sage-accent/15 dark:bg-sage-mint/20 text-[10px] font-mono font-semibold text-sage-accent dark:text-sage-mint active:scale-95 transition">+250rb</button>
+        </div>
+        <button type="submit"
+          class="w-full min-h-[48px] py-3.5 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition">
+          Simpan Dana Darurat
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Student Finance Guide Bottom Sheet -->
+  <div id="guide-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeGuideSheet()"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+            📖 Panduan Mahasiswa
+          </span>
+          <h3 class="font-display font-bold text-lg">Atur Uang Lebih Efisien</h3>
+        </div>
+        <button type="button" onclick="closeGuideSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs leading-relaxed">
+        <div class="glass-card rounded-2xl p-3.5 space-y-1.5">
+          <p class="font-display font-bold text-sm text-sage-accent dark:text-sage-mint">1. Rumus 60 / 20 / 20</p>
+          <p>• <strong>60% Kebutuhan Pokok:</strong> makan harian, kos/listrik, bensin, kuota, dan tugas kuliah.</p>
+          <p>• <strong>20% Tabungan &amp; Dana Darurat:</strong> sisihkan di awal saat uang masuk, bukan nunggu sisa akhir bulan.</p>
+          <p>• <strong>20% Fleksibel / Keinginan:</strong> jajan, nongkrong, atau langganan aplikasi.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 space-y-2">
+          <p class="font-display font-bold text-sm text-sage-accent dark:text-sage-mint">2. Kalkulator Target Dana Darurat</p>
+          <p class="text-muted-nature">Target awal mahasiswa yang aman adalah <strong>3× pengeluaran pokok bulanan</strong>.</p>
+          <div class="flex items-center gap-2 pt-1">
+            <input id="guide-monthly-exp" type="number" min="0" step="50000" value="1500000" oninput="updateGuideCalc()"
+              class="flex-1 min-h-[40px] px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+            <button type="button" onclick="applyGuideEmergencyTarget()"
+              class="shrink-0 min-h-[40px] px-3 rounded-xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 text-[10px] font-semibold active:scale-95 transition">
+              Pakai Target
+            </button>
+          </div>
+          <p class="text-[11px] font-mono">Rekomendasi: <strong id="guide-em-rec" class="text-sage-accent dark:text-sage-mint">Rp4.500.000</strong></p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 space-y-1.5">
+          <p class="font-display font-bold text-sm text-sage-accent dark:text-sage-mint">3. Anti Bocor Halus</p>
+          <p>• Catat jajan kecil (Rp10rb–Rp20rb) di hari yang sama.</p>
+          <p>• Cek angka <strong>Uang Aman Harian</strong> sebelum beli hal non-pokok.</p>
+          <p>• <strong>Aturan 24 jam:</strong> tunda dulu keinginan di atas Rp50.000 sebelum checkout.</p>
+          <p>• Evaluasi 5 menit tiap Minggu malam untuk cek 3 pengeluaran terbesar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Day Window Settings Sheet -->
+  <div id="window-sheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeActivityWindowSheet()"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+      <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider mb-1 bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint">
+            ⏰ Jam Aktif Harian
+          </span>
+          <h3 class="font-display font-bold text-lg">Rentang Perhitungan</h3>
+          <p class="text-xs text-muted-nature mt-0.5">Waktu kosong dihitung di dalam rentang jam bangunmu.</p>
+        </div>
+        <button type="button" onclick="closeActivityWindowSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+      </div>
+
+      <form onsubmit="saveActivityWindow(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="win-start" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Mulai Hari</label>
+            <input id="win-start" type="time" required
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="win-end" class="block text-[11px] font-semibold text-muted-nature mb-1.5">Selesai Hari</label>
+            <input id="win-end" type="time" required
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono outline-none" />
+          </div>
+        </div>
+        <button type="submit"
+          class="w-full min-h-[48px] py-3.5 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition">
+          Simpan Jam Aktif
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Bottom Sheet (Ekspor JSON & Reset Data) -->
   <div id="settings-sheet" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-pine-950/45 backdrop-blur-sm" onclick="closeSettingsSheet()"></div>
-    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
+    <div class="sheet-panel absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] rounded-t-[2rem] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-emerald-900/15 dark:border-sage-mint/20 bg-[#f6faf7] dark:bg-[#0e211b] animate-soft-rise">
       <div class="w-10 h-1 rounded-full bg-emerald-900/20 dark:bg-sage-mint/25 mx-auto mb-4"></div>
 
       <div class="flex items-start justify-between mb-4">
@@ -719,31 +1603,43 @@
             ⚙️ Pengaturan
           </span>
           <h3 class="font-display font-bold text-lg">Kelola Data Aplikasi</h3>
-          <p class="text-xs text-muted-nature mt-0.5">Simpan cadangan data atau kembalikan ke contoh awal.</p>
+          <p class="text-xs text-muted-nature mt-0.5">Simpan cadangan data tugas, aktivitas &amp; keuanganmu.</p>
         </div>
-        <button onclick="closeSettingsSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
+        <button type="button" onclick="closeSettingsSheet()" class="w-9 h-9 rounded-full bg-emerald-900/5 dark:bg-white/10 text-sm font-bold text-muted-nature">✕</button>
       </div>
 
       <div class="space-y-3">
-        <button onclick="exportData()"
+        <button type="button" onclick="toggleFamilyCard(!state.finance.showFamilyCard)"
+          class="w-full min-h-[52px] glass-card px-4 py-3.5 rounded-2xl flex items-center justify-between text-left active:scale-[0.98] transition">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center text-lg">🤍</span>
+            <div>
+              <p class="text-xs font-semibold">Ringkasan Keluarga / Berbagi</p>
+              <p class="text-[11px] text-muted-nature">Tampilkan kartu kontribusi orang tua &amp; saudara</p>
+            </div>
+          </div>
+          <span id="settings-family-toggle-badge" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-emerald-900/10 dark:bg-white/10 text-muted-nature">Nonaktif</span>
+        </button>
+
+        <button type="button" onclick="exportData()"
           class="w-full min-h-[52px] glass-card px-4 py-3.5 rounded-2xl flex items-center justify-between text-left active:scale-[0.98] transition">
           <div class="flex items-center gap-3">
             <span class="w-10 h-10 rounded-xl bg-sage-accent/15 dark:bg-sage-mint/20 flex items-center justify-center text-lg">💾</span>
             <div>
               <p class="text-xs font-semibold text-sage-accent dark:text-sage-mint">Ekspor JSON</p>
-              <p class="text-[11px] text-muted-nature">Unduh cadangan tugas &amp; progres (fokus3-backup.json)</p>
+              <p class="text-[11px] text-muted-nature">Unduh cadangan tugas, aktivitas &amp; dompet</p>
             </div>
           </div>
           <span class="text-muted-nature text-sm">→</span>
         </button>
 
-        <button onclick="openResetConfirm()"
+        <button type="button" onclick="openResetConfirm()"
           class="w-full min-h-[52px] glass-card px-4 py-3.5 rounded-2xl flex items-center justify-between text-left border-rose-500/20 active:scale-[0.98] transition">
           <div class="flex items-center gap-3">
             <span class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center text-lg">↺</span>
             <div>
               <p class="text-xs font-semibold text-rose-700 dark:text-rose-400">Reset Data</p>
-              <p class="text-[11px] text-muted-nature">Hapus semua tugas &amp; mulai ulang dari kosong</p>
+              <p class="text-[11px] text-muted-nature">Hapus semua tugas, aktivitas &amp; transaksi</p>
             </div>
           </div>
           <span class="text-rose-500/70 text-sm">→</span>
@@ -758,42 +1654,39 @@
     <div class="relative glass-card rounded-[1.8rem] p-6 max-w-xs w-full text-center bg-[#f4f8f5] dark:bg-[#0e221c] animate-soft-rise">
       <div class="text-2xl mb-2">⚠️</div>
       <h3 class="font-display font-bold text-base">Yakin Reset Semua Data?</h3>
-      <p class="text-xs text-muted-nature mt-1.5 leading-relaxed">Tindakan ini akan menghapus seluruh tugas dan progres kamu saat ini, lalu memulai ulang dari kondisi kosong.</p>
+      <p class="text-xs text-muted-nature mt-1.5 leading-relaxed">Tindakan ini akan menghapus seluruh tugas, aktivitas, transaksi, dan progres kamu saat ini.</p>
       <div class="grid grid-cols-2 gap-2.5 mt-5">
-        <button onclick="closeResetConfirm()" class="min-h-[44px] py-2.5 rounded-xl bg-emerald-900/10 dark:bg-white/10 text-xs font-semibold active:scale-95 transition">Batal</button>
-        <button onclick="confirmResetDemo()" class="min-h-[44px] py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold active:scale-95 transition">Ya, Reset Sekarang</button>
+        <button type="button" onclick="closeResetConfirm()" class="min-h-[44px] py-2.5 rounded-xl bg-emerald-900/10 dark:bg-white/10 text-xs font-semibold active:scale-95 transition">Batal</button>
+        <button type="button" onclick="confirmResetDemo()" class="min-h-[44px] py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold active:scale-95 transition">Ya, Reset Sekarang</button>
       </div>
     </div>
   </div>
 
   <!-- Full-Screen Zen Focus Chamber -->
-  <div id="zen-modal" class="fixed inset-0 z-50 hidden bg-gradient-to-b from-[#07120e] via-[#0c201a] to-[#081511] text-[#e6f2ec] flex flex-col justify-between p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+  <div id="zen-modal" class="fixed inset-0 z-50 hidden overflow-y-auto overscroll-contain bg-gradient-to-b from-[#07120e] via-[#0c201a] to-[#081511] text-[#e6f2ec] flex flex-col justify-between p-4 sm:p-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
     <div class="absolute inset-0 pointer-events-none overflow-hidden">
       <div class="absolute w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl top-1/4 left-1/2 -translate-x-1/2"></div>
       <div class="absolute w-72 h-72 bg-teal-400/10 rounded-full blur-3xl bottom-0 right-0"></div>
     </div>
 
-    <!-- Top Bar -->
     <div class="relative z-10 flex items-center justify-between">
       <span class="px-3 py-1 rounded-full bg-white/10 border border-emerald-200/15 text-[10px] font-mono font-semibold uppercase tracking-widest text-sage-mint">
         Zen Focus Chamber
       </span>
-      <button onclick="closeZenModal()" class="min-h-[40px] px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold transition">
+      <button type="button" onclick="closeZenModal()" class="min-h-[40px] px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold transition">
         Tutup ✕
       </button>
     </div>
 
-    <!-- Center Organic Orb & Timer -->
     <div class="relative z-10 flex flex-col items-center text-center my-auto py-2">
       <p id="zen-task-cat" class="text-[11px] font-mono text-sage-mint/90 uppercase tracking-wider mb-1"></p>
       <h2 id="zen-task-title" class="font-display font-bold text-lg max-w-xs leading-snug mb-6"></h2>
 
-      <!-- Concentric Breathing Rings + Orb Timer -->
-      <div class="relative w-56 h-56 flex items-center justify-center mb-4">
+      <div class="relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center mb-3 sm:mb-4">
         <div id="zen-ring-1" class="zen-concentric zen-concentric-paused inset-0"></div>
         <div id="zen-ring-2" class="zen-concentric zen-concentric-2 zen-concentric-paused -inset-3"></div>
         <div id="zen-orb-glow" class="zen-orb-anim zen-orb-paused absolute inset-2 rounded-full bg-gradient-to-br from-emerald-400/35 via-teal-400/20 to-emerald-700/30 blur-2xl"></div>
-        <svg class="w-56 h-56 -rotate-90 relative z-10" viewBox="0 0 220 220">
+        <svg class="w-44 h-44 sm:w-56 sm:h-56 -rotate-90 relative z-10" viewBox="0 0 220 220">
           <circle cx="110" cy="110" r="92" fill="rgba(255,255,255,0.03)" stroke="rgba(230,242,236,0.12)" stroke-width="5" />
           <circle id="zen-progress-ring" cx="110" cy="110" r="92" fill="none" stroke="url(#zenNatureGrad)" stroke-width="7" stroke-linecap="round"
             stroke-dasharray="578.05" stroke-dashoffset="0" class="transition-all duration-1000 linear" />
@@ -805,31 +1698,28 @@
           </defs>
         </svg>
         <div class="absolute inset-0 z-20 flex flex-col items-center justify-center">
-          <span id="zen-timer-text" class="font-mono font-semibold text-4xl tracking-tight">15:00</span>
+          <span id="zen-timer-text" class="font-mono font-semibold text-3xl sm:text-4xl tracking-tight">15:00</span>
           <span id="zen-state-label" class="text-[11px] font-medium text-emerald-100/75 mt-2">Siap memulai</span>
         </div>
       </div>
 
-      <!-- Rotating Calm Micro-Prompt -->
       <p id="zen-prompt" class="text-xs text-emerald-100/75 max-w-xs min-h-[2.4rem] flex items-center justify-center mb-5 italic">
         “Tarik napas pelan, cukup mulai dari 1 baris pertama.”
       </p>
 
-      <!-- Timer Presets -->
       <div class="flex items-center gap-1.5 bg-white/10 p-1.5 rounded-full border border-emerald-200/15 mb-4">
-        <button onclick="setZenDuration(5)" data-dur="5" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">5m</button>
-        <button onclick="setZenDuration(15)" data-dur="15" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">15m</button>
-        <button onclick="setZenDuration(25)" data-dur="25" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">25m</button>
-        <button onclick="setZenDuration(45)" data-dur="45" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">45m</button>
+        <button type="button" onclick="setZenDuration(5)" data-dur="5" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">5m</button>
+        <button type="button" onclick="setZenDuration(15)" data-dur="15" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">15m</button>
+        <button type="button" onclick="setZenDuration(25)" data-dur="25" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">25m</button>
+        <button type="button" onclick="setZenDuration(45)" data-dur="45" class="zen-dur-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition">45m</button>
       </div>
 
-      <!-- Web Audio API Ambient Sound Controls -->
       <div class="flex flex-col items-center gap-2.5 w-full max-w-xs">
         <div class="flex flex-wrap items-center justify-center gap-1 bg-white/5 p-1 rounded-full border border-emerald-200/10">
-          <button onclick="setAmbientSound('off')" data-sound="off" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sage-mint text-pine-950 transition">Off</button>
-          <button onclick="setAmbientSound('rain')" data-sound="rain" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition">🌧 Hujan</button>
-          <button onclick="setAmbientSound('wind')" data-sound="wind" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition">🍃 Angin Hutan</button>
-          <button onclick="setAmbientSound('drone')" data-sound="drone" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition">🎧 Drone</button>
+          <button type="button" onclick="setAmbientSound('off')" data-sound="off" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sage-mint text-pine-950 transition">Off</button>
+          <button type="button" onclick="setAmbientSound('rain')" data-sound="rain" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition">🌧 Hujan</button>
+          <button type="button" onclick="setAmbientSound('wind')" data-sound="wind" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition">🍃 Angin Hutan</button>
+          <button type="button" onclick="setAmbientSound('drone')" data-sound="drone" class="zen-sound-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100/80 transition">🎧 Drone</button>
         </div>
         <div class="flex items-center gap-2.5 w-52">
           <div id="zen-eq" class="flex items-end gap-0.5 h-4 shrink-0" aria-hidden="true">
@@ -844,21 +1734,20 @@
       </div>
     </div>
 
-    <!-- Bottom Controls -->
     <div class="relative z-10 flex items-center gap-2 max-w-[440px] w-full mx-auto">
-      <button id="zen-play-btn" onclick="toggleZenTimer()"
+      <button type="button" id="zen-play-btn" onclick="toggleZenTimer()"
         class="flex-1 min-h-[48px] py-3.5 rounded-2xl bg-sage-mint text-pine-950 font-display font-bold text-sm shadow-lg active:scale-95 transition">
         ▶ Mulai
       </button>
-      <button onclick="addZenFiveMin()" title="Tambah 5 Menit"
+      <button type="button" onclick="addZenFiveMin()" title="Tambah 5 Menit"
         class="min-h-[48px] px-3.5 py-3.5 rounded-2xl bg-white/10 border border-emerald-200/15 text-xs font-mono font-semibold active:scale-95 transition">
         +5m
       </button>
-      <button onclick="resetZenTimer()" title="Reset Timer"
+      <button type="button" onclick="resetZenTimer()" title="Reset Timer"
         class="min-h-[48px] px-3.5 py-3.5 rounded-2xl bg-white/10 border border-emerald-200/15 text-xs font-semibold active:scale-95 transition">
         ↺
       </button>
-      <button onclick="completeZenSession()"
+      <button type="button" onclick="completeZenSession()"
         class="min-h-[48px] px-3.5 py-3.5 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold text-xs active:scale-95 transition">
         ✓ Selesai
       </button>
@@ -866,7 +1755,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-[max(1.25rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[120] hidden pointer-events-none">
+  <div id="toast" class="fixed top-[max(1.25rem,env(safe-area-inset-top))] inset-x-0 mx-auto w-fit max-w-[calc(100%-2rem)] z-[120] hidden pointer-events-none">
     <div class="glass-card px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs font-semibold whitespace-nowrap">
       <span id="toast-icon">🌿</span>
       <span id="toast-text"></span>
@@ -877,6 +1766,33 @@
     const STORAGE_KEY = 'fokus3_clean_v1';
     const MAX_FOCUS = 3;
     const CATEGORIES = ['Semua', 'Kuliah', 'Proyek', 'Pribadi', 'Karir'];
+    const ACT_META = {
+      Kelas: { icon: '🎓', pill: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' },
+      Olahraga: { icon: '🏃', pill: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
+      Rumah: { icon: '🛵', pill: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
+      Istirahat: { icon: '☕', pill: 'bg-orange-500/15 text-orange-700 dark:text-orange-300' },
+      Lainnya: { icon: '📌', pill: 'bg-slate-500/15 text-slate-700 dark:text-slate-300' }
+    };
+    const FIN_CATS = {
+      expense: [
+        { val: 'Makan', icon: '🍛' },
+        { val: 'Kos & Listrik', icon: '🏠' },
+        { val: 'Transport', icon: '🛵' },
+        { val: 'Kuliah & Tugas', icon: '📚' },
+        { val: 'Jajan / Nongkrong', icon: '☕' },
+        { val: 'Dana Darurat', icon: '🛡️' },
+        { val: 'Keluarga / Berbagi', icon: '🤍' },
+        { val: 'Lainnya', icon: '📌' }
+      ],
+      income: [
+        { val: 'Uang Saku', icon: '💌' },
+        { val: 'Gaji / Asisten', icon: '💼' },
+        { val: 'Beasiswa', icon: '🎓' },
+        { val: 'Jualan / Proyek', icon: '🚀' },
+        { val: 'Lainnya', icon: '💰' }
+      ]
+    };
+    const ACC_ICONS = { cash: '💵', bank: '🏦', ewallet: '📱' };
     const CALM_PROMPTS = [
       '“Tarik napas pelan, cukup mulai dari 1 baris pertama.”',
       '“Satu langkah kecil hari ini lebih baik daripada menunda.”',
@@ -887,7 +1803,14 @@
 
     let activeTab = 'fokus';
     let backlogFilter = 'Semua';
+    let activityDayFilter = isTodayWeekend() ? 'weekend' : 'weekday';
     let sheetTarget = 'focus';
+    let txType = 'expense';
+    let txFilter = 'all';
+    let debtType = 'receivable';
+    let debtPayId = null;
+    let showPaidDebts = false;
+    let currentPlanFilter = 'all';
     let toastTimer = null;
 
     // Zen Focus State
@@ -904,6 +1827,11 @@
     let ambientGain = null;
     let ambientNodes = [];
     let currentSound = 'off';
+
+    function isTodayWeekend() {
+      const d = new Date().getDay();
+      return d === 0 || d === 6;
+    }
 
     function getDayKey(dateObj) {
       const y = dateObj.getFullYear();
@@ -922,6 +1850,23 @@
       return map;
     }
 
+    function getDefaultFinance() {
+      return {
+        monthlyTargetExpense: 1500000,
+        emergencyFundTarget: 4500000,
+        emergencyFundBalance: 0,
+        accounts: [
+          { id: 'acc-cash', name: 'Cash', type: 'cash', initialBalance: 0 },
+          { id: 'acc-bank', name: 'Rekening Bank', type: 'bank', initialBalance: 0 },
+          { id: 'acc-ewallet', name: 'E-Wallet', type: 'ewallet', initialBalance: 0 }
+        ],
+        transactions: [],
+        debts: [],
+        plans: [],
+        showFamilyCard: false
+      };
+    }
+
     function getDefaultState() {
       return {
         theme: 'light',
@@ -930,7 +1875,11 @@
         focusMinutesTotal: 0,
         completedCount: 0,
         weeklyMinutes: buildEmptyWeekly(),
-        tasks: []
+        tasks: [],
+        activities: [],
+        dayStart: '05:00',
+        dayEnd: '22:00',
+        finance: getDefaultFinance()
       };
     }
 
@@ -942,10 +1891,27 @@
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.tasks)) return getDefaultState();
+        const defFin = getDefaultFinance();
+        const fin = parsed.finance && typeof parsed.finance === 'object' ? parsed.finance : {};
         return {
           ...getDefaultState(),
           ...parsed,
-          tasks: parsed.tasks.filter(t => t && t.id && t.title && t.deadline)
+          tasks: parsed.tasks.filter(t => t && t.id && t.title && t.deadline),
+          activities: Array.isArray(parsed.activities)
+            ? parsed.activities.filter(a => a && a.id && a.title && a.start && a.end)
+            : [],
+          dayStart: parsed.dayStart || '05:00',
+          dayEnd: parsed.dayEnd || '22:00',
+          finance: {
+            monthlyTargetExpense: Number(fin.monthlyTargetExpense) || defFin.monthlyTargetExpense,
+            emergencyFundTarget: Number(fin.emergencyFundTarget) >= 0 ? Number(fin.emergencyFundTarget) : defFin.emergencyFundTarget,
+            emergencyFundBalance: Number(fin.emergencyFundBalance) >= 0 ? Number(fin.emergencyFundBalance) : 0,
+            accounts: Array.isArray(fin.accounts) && fin.accounts.length ? fin.accounts : defFin.accounts,
+            transactions: Array.isArray(fin.transactions) ? fin.transactions : [],
+            debts: Array.isArray(fin.debts) ? fin.debts : [],
+            plans: Array.isArray(fin.plans) ? fin.plans : [],
+            showFamilyCard: Boolean(fin.showFamilyCard)
+          }
         };
       } catch (e) {
         return getDefaultState();
@@ -964,6 +1930,34 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function formatRupiah(num) {
+      const n = Math.round(Number(num) || 0);
+      const sign = n < 0 ? '-' : '';
+      return sign + 'Rp' + Math.abs(n).toLocaleString('id-ID');
+    }
+
+    // Time helpers
+    function toMinutes(hhmm) {
+      const [h, m] = String(hhmm).split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function fromMinutes(total) {
+      const clamped = Math.max(0, Math.min(24 * 60, total));
+      const h = Math.floor(clamped / 60);
+      const m = clamped % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatDuration(mins) {
+      if (mins <= 0) return '0m';
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0 && m > 0) return `${h}j ${m}m`;
+      if (h > 0) return `${h}j`;
+      return `${m}m`;
     }
 
     // Theme
@@ -1068,38 +2062,1096 @@
       });
     }
 
-    // Navigation Tabs
+    // Smart FAB
+    function handleSmartFab() {
+      if (activeTab === 'aktivitas') openActivitySheet();
+      else if (activeTab === 'dompet') openTxSheet();
+      else openAddSheet('backlog');
+    }
+
+    function updateSmartFab() {
+      const fab = document.getElementById('smart-fab');
+      const label = document.getElementById('smart-fab-label');
+      if (activeTab === 'aktivitas') {
+        fab.className = 'pointer-events-auto h-14 pl-4 pr-4 rounded-full bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 shadow-lg shadow-emerald-900/25 dark:shadow-emerald-400/20 flex items-center gap-2 active:scale-90 transition-all';
+        label.textContent = 'Aktivitas';
+      } else if (activeTab === 'dompet') {
+        fab.className = 'pointer-events-auto h-14 pl-4 pr-4 rounded-full bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 shadow-lg shadow-emerald-900/25 dark:shadow-emerald-400/20 flex items-center gap-2 active:scale-90 transition-all';
+        label.textContent = 'Transaksi';
+      } else {
+        fab.className = 'pointer-events-auto h-14 pl-4 pr-4 rounded-full bg-amber-600 dark:bg-amber-400 text-white dark:text-pine-950 shadow-lg shadow-amber-900/25 dark:shadow-amber-400/20 flex items-center gap-2 active:scale-90 transition-all';
+        label.textContent = 'Backlog';
+      }
+    }
+
+    // Navigation Tabs (5 Tabs)
     function switchTab(tab) {
       activeTab = tab;
-      ['fokus', 'backlog', 'insight'].forEach(id => {
+      const tabOrder = ['fokus', 'backlog', 'aktivitas', 'dompet', 'insight'];
+      tabOrder.forEach(id => {
         document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tab);
       });
 
-      const idx = tab === 'fokus' ? 0 : tab === 'backlog' ? 1 : 2;
+      const idx = Math.max(0, tabOrder.indexOf(tab));
       document.getElementById('dock-pill').style.transform = `translateX(${idx * 100}%)`;
 
       document.querySelectorAll('.dock-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
         btn.className = active
-          ? 'dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-white dark:text-pine-950 transition-colors'
-          : 'dock-btn relative z-10 flex-1 min-h-[44px] py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-muted-nature transition-colors';
+          ? 'dock-btn relative z-10 flex-1 min-h-[44px] py-1.5 rounded-full text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 text-white dark:text-pine-950 transition-colors'
+          : 'dock-btn relative z-10 flex-1 min-h-[44px] py-1.5 rounded-full text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 text-muted-nature transition-colors';
       });
 
+      updateSmartFab();
       if (tab === 'backlog') renderBacklog();
+      if (tab === 'aktivitas') renderActivities();
+      if (tab === 'dompet') renderFinance();
       if (tab === 'insight') renderInsight();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Render All
     function renderAll() {
       renderMood();
       renderFocus();
       renderBacklog();
+      renderActivities();
+      renderFinance();
       renderInsight();
       const backlogCount = state.tasks.filter(t => !t.isFocus).length;
       document.getElementById('dock-backlog-badge').textContent = backlogCount;
     }
 
+    // ========== FINANCE (DOMPET) ENGINE ==========
+    function getAccountBalance(accId) {
+      const acc = state.finance.accounts.find(a => a.id === accId);
+      if (!acc) return 0;
+      let bal = Number(acc.initialBalance) || 0;
+      (state.finance.transactions || []).forEach(tx => {
+        if (tx.accountId === accId) {
+          bal += tx.type === 'income' ? Number(tx.amount) : -Number(tx.amount);
+        }
+      });
+      (state.finance.debts || []).forEach(d => {
+        const amt = Number(d.amount) || 0;
+        if (d.accountId === accId) {
+          bal += d.type === 'debt' ? amt : -amt;
+        }
+        (d.payments || []).forEach(p => {
+          if (p.accountId === accId) {
+            const pAmt = Number(p.amount) || 0;
+            bal += d.type === 'debt' ? -pAmt : pAmt;
+          }
+        });
+      });
+      return bal;
+    }
+
+    function renderFinance() {
+      const fin = state.finance;
+      if (!Array.isArray(fin.plans)) fin.plans = [];
+      if (!Array.isArray(fin.debts)) fin.debts = [];
+      if (!Array.isArray(fin.transactions)) fin.transactions = [];
+
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+
+      let totalBalance = 0;
+      fin.accounts.forEach(a => {
+        totalBalance += getAccountBalance(a.id);
+      });
+
+      let monthIncome = 0;
+      let monthExpense = 0;
+      fin.transactions.forEach(tx => {
+        if (String(tx.date || '').startsWith(ym)) {
+          if (tx.type === 'income') monthIncome += Number(tx.amount) || 0;
+          else monthExpense += Number(tx.amount) || 0;
+        }
+      });
+
+      const safeDaily = totalBalance > 0 ? Math.floor(totalBalance / daysLeft) : 0;
+
+      document.getElementById('fin-total-balance').textContent = formatRupiah(totalBalance);
+      document.getElementById('fin-safe-daily').innerHTML =
+        `Aman dipakai: <span class="font-mono font-semibold text-sage-accent dark:text-sage-mint">${formatRupiah(safeDaily)}/hari</span> <span class="opacity-70">(${daysLeft} hr tersisa)</span>`;
+      document.getElementById('fin-month-income').textContent = formatRupiah(monthIncome);
+      document.getElementById('fin-month-expense').textContent = formatRupiah(monthExpense);
+
+      renderDebts();
+      renderFamilyCard();
+
+      // Emergency Fund
+      const emBal = Number(fin.emergencyFundBalance) || 0;
+      const emTgt = Math.max(1, Number(fin.emergencyFundTarget) || 1);
+      const emPct = Math.min(100, Math.round((emBal / emTgt) * 100));
+      document.getElementById('fin-em-subtitle').textContent = `${formatRupiah(emBal)} / ${formatRupiah(fin.emergencyFundTarget)} (${emPct}%)`;
+      document.getElementById('fin-em-bar').style.width = `${emPct}%`;
+
+      // Accounts row
+      const accRow = document.getElementById('fin-accounts-row');
+      accRow.innerHTML = fin.accounts.map(a => {
+        const bal = getAccountBalance(a.id);
+        const icon = ACC_ICONS[a.type] || '💳';
+        return `
+          <div class="shrink-0 min-w-[138px] glass-card rounded-2xl p-3.5">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="text-sm">${icon}</span>
+              <span class="text-[11px] font-semibold truncate">${escapeHtml(a.name)}</span>
+            </div>
+            <p class="font-mono font-semibold text-xs text-sage-accent dark:text-sage-mint">${formatRupiah(bal)}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Filter buttons
+      document.querySelectorAll('.txf-btn').forEach(btn => {
+        const active = btn.dataset.txf === txFilter;
+        btn.className = active
+          ? 'txf-btn px-2.5 py-1 rounded-full text-[10px] font-semibold bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 transition'
+          : 'txf-btn px-2.5 py-1 rounded-full text-[10px] font-semibold text-muted-nature transition';
+      });
+
+      // Transactions list
+      const listEl = document.getElementById('fin-tx-list');
+      const emptyEl = document.getElementById('fin-tx-empty');
+      let txs = [...fin.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+      if (txFilter !== 'all') txs = txs.filter(t => t.type === txFilter);
+
+      listEl.innerHTML = '';
+      if (txs.length === 0) {
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        txs.forEach(tx => {
+          const acc = fin.accounts.find(a => a.id === tx.accountId);
+          const catObj = (FIN_CATS[tx.type] || []).find(c => c.val === tx.category);
+          const icon = catObj ? catObj.icon : (tx.type === 'income' ? '💰' : '💸');
+          const isInc = tx.type === 'income';
+          const row = document.createElement('div');
+          row.className = 'glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2.5 animate-soft-rise';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <span class="w-10 h-10 shrink-0 rounded-xl ${isInc ? 'bg-emerald-500/15' : 'bg-rose-500/15'} flex items-center justify-center text-base">${icon}</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold truncate">${escapeHtml(tx.note || tx.category)}</p>
+                <p class="text-[10px] text-muted-nature truncate mt-0.5">${escapeHtml(tx.category)}${tx.recipient ? ' · ' + escapeHtml(tx.recipient) + (tx.givingType ? ' (' + escapeHtml(tx.givingType) + ')' : '') : ''} · ${escapeHtml(acc ? acc.name : 'Akun')} · ${escapeHtml(tx.date)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs font-semibold ${isInc ? 'text-sage-accent dark:text-sage-mint' : 'text-rose-700 dark:text-rose-300'}">${isInc ? '+' : '-'}${formatRupiah(tx.amount)}</span>
+              <button type="button" onclick="deleteTransaction('${tx.id}')" title="Hapus Transaksi"
+                class="w-7 h-7 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[10px] font-bold active:scale-90 transition">
+                ✕
+              </button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      renderPlans();
+      renderCrossSummary();
+    }
+
+    function setPlanFilter(filter) {
+      currentPlanFilter = filter;
+      renderPlans();
+    }
+
+    function openPlanSheet() {
+      const sheet = document.getElementById('plan-sheet');
+      if (!sheet) return;
+      document.getElementById('plan-title-input').value = '';
+      document.getElementById('plan-price-input').value = '';
+      document.getElementById('plan-note-input').value = '';
+      document.getElementById('plan-kind-input').value = 'rutin';
+      setPlanTypeUI('need');
+      sheet.classList.remove('hidden');
+      setTimeout(() => document.getElementById('plan-title-input')?.focus(), 80);
+    }
+
+    function closePlanSheet() {
+      document.getElementById('plan-sheet')?.classList.add('hidden');
+    }
+
+    function setPlanTypeUI(type) {
+      document.getElementById('plan-type-input').value = type;
+      const needBtn = document.getElementById('plan-type-need');
+      const wantBtn = document.getElementById('plan-type-want');
+      const kindWrap = document.getElementById('plan-kind-wrap');
+
+      const activeClass = 'min-h-[44px] rounded-xl text-xs font-semibold border transition bg-sage-accent text-white border-sage-accent';
+      const inactiveClass = 'min-h-[44px] rounded-xl text-xs font-semibold border transition bg-emerald-900/5 dark:bg-white/5 border-emerald-900/10 dark:border-white/10';
+
+      if (type === 'need') {
+        needBtn.className = activeClass;
+        wantBtn.className = inactiveClass;
+        kindWrap.classList.remove('hidden');
+      } else {
+        wantBtn.className = 'min-h-[44px] rounded-xl text-xs font-semibold border transition bg-amber-600 text-white border-amber-600';
+        needBtn.className = inactiveClass;
+        kindWrap.classList.add('hidden');
+      }
+    }
+
+    function handleAddPlan(e) {
+      e.preventDefault();
+      if (!Array.isArray(state.finance.plans)) state.finance.plans = [];
+      const type = document.getElementById('plan-type-input').value === 'want' ? 'want' : 'need';
+      const kind = type === 'need' ? (document.getElementById('plan-kind-input').value === 'nonrutin' ? 'nonrutin' : 'rutin') : 'want';
+      const title = document.getElementById('plan-title-input').value.trim();
+      const price = Math.max(0, Number(document.getElementById('plan-price-input').value) || 0);
+      const note = document.getElementById('plan-note-input').value.trim();
+
+      if (!title) return;
+
+      state.finance.plans.unshift({
+        id: 'plan-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        title,
+        price,
+        type,
+        kind,
+        note,
+        bought: false,
+        createdAt: new Date().toISOString()
+      });
+
+      saveState();
+      closePlanSheet();
+      renderPlans();
+      renderCrossSummary();
+      showToast('Ditambahkan ke rencana belanja', '🛒');
+    }
+
+    function togglePlanBought(id) {
+      const plans = Array.isArray(state.finance.plans) ? state.finance.plans : [];
+      const item = plans.find(p => p.id === id);
+      if (!item) return;
+      item.bought = !item.bought;
+      saveState();
+      renderPlans();
+      renderCrossSummary();
+    }
+
+    function deletePlan(id) {
+      if (!Array.isArray(state.finance.plans)) return;
+      state.finance.plans = state.finance.plans.filter(p => p.id !== id);
+      saveState();
+      renderPlans();
+      renderCrossSummary();
+      showToast('Item dihapus', '🗑️');
+    }
+
+    function renderPlans() {
+      const listEl = document.getElementById('fin-plans-list');
+      const emptyEl = document.getElementById('fin-plans-empty');
+      if (!listEl || !emptyEl) return;
+
+      if (!Array.isArray(state.finance.plans)) state.finance.plans = [];
+      const plans = state.finance.plans;
+
+      document.querySelectorAll('.pf-btn').forEach(btn => {
+        const active = btn.getAttribute('data-pf') === currentPlanFilter;
+        btn.className = active
+          ? 'pf-btn flex-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition whitespace-nowrap bg-white dark:bg-[#17332a] shadow-sm text-pine-950 dark:text-sage-mint'
+          : 'pf-btn flex-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition whitespace-nowrap text-muted-nature';
+      });
+
+      const sumRutin = plans
+        .filter(p => p.type === 'need' && (p.kind || 'rutin') === 'rutin' && !p.bought)
+        .reduce((s, p) => s + (Number(p.price) || 0), 0);
+      const sumNonRutin = plans
+        .filter(p => p.type === 'need' && p.kind === 'nonrutin' && !p.bought)
+        .reduce((s, p) => s + (Number(p.price) || 0), 0);
+      const sumWant = plans
+        .filter(p => p.type === 'want' && !p.bought)
+        .reduce((s, p) => s + (Number(p.price) || 0), 0);
+
+      const elR = document.getElementById('plan-sum-rutin');
+      const elN = document.getElementById('plan-sum-nonrutin');
+      const elW = document.getElementById('plan-sum-want');
+      if (elR) elR.textContent = formatRupiah(sumRutin);
+      if (elN) elN.textContent = formatRupiah(sumNonRutin);
+      if (elW) elW.textContent = formatRupiah(sumWant);
+
+      const filtered = plans.filter(p => {
+        if (currentPlanFilter === 'all') return true;
+        if (currentPlanFilter === 'want') return p.type === 'want';
+        if (currentPlanFilter === 'rutin') return p.type === 'need' && (p.kind || 'rutin') === 'rutin';
+        if (currentPlanFilter === 'nonrutin') return p.type === 'need' && p.kind === 'nonrutin';
+        return true;
+      });
+
+      listEl.innerHTML = '';
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      filtered.forEach(p => {
+        const isWant = p.type === 'want';
+        const isNonRutin = !isWant && p.kind === 'nonrutin';
+        const badgeLabel = isWant ? 'Wishlist' : (isNonRutin ? 'Non-Rutin' : 'Rutin');
+        const badgeClass = isWant
+          ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+          : (isNonRutin
+              ? 'bg-sky-500/15 text-sky-800 dark:text-sky-300'
+              : 'bg-sage-accent/15 text-sage-accent dark:text-sage-mint');
+
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2.5 rounded-2xl p-3 border border-emerald-900/10 dark:border-white/10 bg-white/55 dark:bg-white/5 transition ${p.bought ? 'opacity-55' : ''}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <button type="button" onclick="togglePlanBought('${p.id}')" title="${p.bought ? 'Tandai belum dibeli' : 'Tandai sudah dibeli'}"
+              class="w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center text-[11px] font-bold transition ${p.bought ? 'bg-sage-accent border-sage-accent text-white' : 'border-emerald-900/25 dark:border-sage-mint/35'}">
+              ${p.bought ? '✓' : ''}
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-xs font-semibold truncate ${p.bought ? 'line-through' : ''}">${escapeHtml(p.title)}</p>
+                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold ${badgeClass}">${badgeLabel}</span>
+              </div>
+              ${p.note ? `<p class="text-[10px] text-muted-nature truncate mt-0.5">${escapeHtml(p.note)}</p>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono text-xs font-semibold ${p.bought ? 'line-through text-muted-nature' : ''}">${formatRupiah(p.price)}</span>
+            <button type="button" onclick="deletePlan('${p.id}')" title="Hapus item"
+              class="w-7 h-7 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[10px] font-bold active:scale-90 transition">
+              ✕
+            </button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function setTxFilter(filter) {
+      txFilter = filter;
+      renderFinance();
+    }
+
+    function setTxType(type) {
+      txType = type;
+      const btnExp = document.getElementById('tx-type-expense');
+      const btnInc = document.getElementById('tx-type-income');
+      const submitBtn = document.getElementById('tx-submit-btn');
+
+      if (type === 'expense') {
+        btnExp.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-rose-600 text-white shadow-sm';
+        btnInc.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-muted-nature';
+        submitBtn.className = 'w-full min-h-[48px] py-3.5 rounded-2xl bg-rose-600 text-white font-display font-bold text-sm shadow-md active:scale-[0.98] transition';
+        submitBtn.textContent = 'Simpan Pengeluaran';
+      } else {
+        btnInc.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 shadow-sm';
+        btnExp.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-muted-nature';
+        submitBtn.className = 'w-full min-h-[48px] py-3.5 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition';
+        submitBtn.textContent = 'Simpan Pemasukan';
+      }
+
+      const catSel = document.getElementById('tx-category');
+      catSel.innerHTML = (FIN_CATS[type] || []).map(c => `<option value="${c.val}">${c.icon} ${c.val}</option>`).join('');
+      onTxCategoryChange();
+    }
+
+    function onTxCategoryChange() {
+      const cat = document.getElementById('tx-category').value;
+      const wrap = document.getElementById('tx-family-fields');
+      if (wrap) wrap.classList.toggle('hidden', !(txType === 'expense' && cat === 'Keluarga / Berbagi'));
+    }
+
+    function openTxSheet(presetCategory = '') {
+      setTxType('expense');
+      if (presetCategory) {
+        const catSel = document.getElementById('tx-category');
+        if (catSel) catSel.value = presetCategory;
+        onTxCategoryChange();
+      }
+      const accSel = document.getElementById('tx-account');
+      accSel.innerHTML = state.finance.accounts.map(a => `<option value="${a.id}">${ACC_ICONS[a.type] || '💳'} ${escapeHtml(a.name)}</option>`).join('');
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-note').value = '';
+      document.getElementById('tx-date').value = getDayKey(new Date());
+      document.getElementById('tx-sheet').classList.remove('hidden');
+      setTimeout(() => document.getElementById('tx-amount').focus(), 100);
+    }
+
+    function closeTxSheet() {
+      document.getElementById('tx-sheet').classList.add('hidden');
+    }
+
+    function handleAddTransaction(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('tx-amount').value);
+      const category = document.getElementById('tx-category').value;
+      const accountId = document.getElementById('tx-account').value;
+      const date = document.getElementById('tx-date').value || getDayKey(new Date());
+      const note = document.getElementById('tx-note').value.trim();
+      if (!amount || amount <= 0) return;
+
+      const newTx = {
+        id: 'tx-' + Date.now(),
+        type: txType,
+        amount,
+        category,
+        accountId,
+        date,
+        note,
+        createdAt: Date.now()
+      };
+      if (txType === 'expense' && category === 'Keluarga / Berbagi') {
+        newTx.recipient = document.getElementById('tx-recipient').value;
+        newTx.givingType = document.getElementById('tx-giving-type').value;
+      }
+      state.finance.transactions.push(newTx);
+
+      if (txType === 'expense' && category === 'Dana Darurat') {
+        state.finance.emergencyFundBalance = (Number(state.finance.emergencyFundBalance) || 0) + amount;
+      }
+
+      saveState();
+      closeTxSheet();
+      renderFinance();
+      showToast(
+        txType === 'income'
+          ? `Pemasukan +${formatRupiah(amount)} dicatat`
+          : (category === 'Dana Darurat' ? `Setor Dana Darurat +${formatRupiah(amount)}` : `Pengeluaran -${formatRupiah(amount)} dicatat`),
+        txType === 'income' ? '💰' : (category === 'Dana Darurat' ? '🛡️' : '💸')
+      );
+    }
+
+    function deleteTransaction(id) {
+      const tx = state.finance.transactions.find(t => t.id === id);
+      if (!tx) return;
+      state.finance.transactions = state.finance.transactions.filter(t => t.id !== id);
+      if (tx.type === 'expense' && tx.category === 'Dana Darurat') {
+        state.finance.emergencyFundBalance = Math.max(0, (Number(state.finance.emergencyFundBalance) || 0) - Number(tx.amount));
+      }
+      saveState();
+      renderFinance();
+      showToast('Transaksi dihapus', '🗑️');
+    }
+
+    // ========== UTANG, PIUTANG & KELUARGA ==========
+    function getDebtRemaining(d) {
+      return Math.max(0, (Number(d.amount) || 0) - (Number(d.paidAmount) || 0));
+    }
+
+    function getDebtStatus(d) {
+      const rem = getDebtRemaining(d);
+      const paid = Number(d.paidAmount) || 0;
+      if (rem <= 0) return { label: 'Lunas', pill: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' };
+      if (paid > 0) return { label: 'Cicil', pill: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' };
+      return { label: 'Belum Lunas', pill: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
+    }
+
+    function renderDebts() {
+      const debts = Array.isArray(state.finance.debts) ? state.finance.debts : [];
+      let totalReceivable = 0;
+      let totalDebt = 0;
+      let activeCount = 0;
+      let paidCount = 0;
+
+      debts.forEach(d => {
+        const rem = getDebtRemaining(d);
+        if (rem > 0) {
+          activeCount += 1;
+          if (d.type === 'debt') totalDebt += rem;
+          else totalReceivable += rem;
+        } else {
+          paidCount += 1;
+        }
+      });
+
+      const recEl = document.getElementById('fin-total-receivable');
+      const debtEl = document.getElementById('fin-total-debt');
+      const cntEl = document.getElementById('fin-debt-count');
+      const tglBtn = document.getElementById('btn-toggle-paid-debts');
+      const listEl = document.getElementById('fin-debt-list');
+      if (!recEl || !debtEl || !listEl) return;
+
+      recEl.textContent = formatRupiah(totalReceivable);
+      debtEl.textContent = formatRupiah(totalDebt);
+      cntEl.textContent = `${activeCount} catatan aktif${paidCount ? ' · ' + paidCount + ' lunas' : ''}`;
+
+      if (paidCount > 0) {
+        tglBtn.classList.remove('hidden');
+        tglBtn.textContent = showPaidDebts ? 'Sembunyikan Lunas' : `Tampilkan Lunas (${paidCount})`;
+      } else {
+        tglBtn.classList.add('hidden');
+      }
+
+      const visible = debts
+        .filter(d => showPaidDebts || getDebtRemaining(d) > 0)
+        .sort((a, b) => (getDebtRemaining(b) > 0) - (getDebtRemaining(a) > 0) || (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (visible.length === 0) {
+        listEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = visible.map(d => {
+        const rem = getDebtRemaining(d);
+        const st = getDebtStatus(d);
+        const isDebt = d.type === 'debt';
+        const acc = state.finance.accounts.find(a => a.id === d.accountId);
+        const dueTxt = d.dueDate ? ` · Tempo ${escapeHtml(d.dueDate)}` : '';
+        return `
+          <div class="rounded-2xl bg-emerald-900/5 dark:bg-white/5 p-3 space-y-2 animate-soft-rise">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-semibold ${isDebt ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint'}">
+                    ${isDebt ? 'Utang' : 'Piutang'}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-semibold ${st.pill}">${st.label}</span>
+                </div>
+                <p class="text-xs font-semibold truncate">${escapeHtml(d.person)}</p>
+                <p class="text-[10px] text-muted-nature truncate">${escapeHtml(d.note || (acc ? acc.name : 'Dompet'))} · ${escapeHtml(d.date)}${dueTxt}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="font-mono text-xs font-semibold ${isDebt ? 'text-amber-700 dark:text-amber-300' : 'text-sage-accent dark:text-sage-mint'}">${formatRupiah(rem)}</p>
+                <p class="text-[9px] font-mono text-muted-nature">dari ${formatRupiah(d.amount)}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-emerald-900/10 dark:border-white/10">
+              ${rem > 0 ? `
+                <button type="button" onclick="openDebtPaySheet('${d.id}')"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-900/10 dark:bg-white/10 text-[10px] font-semibold active:scale-95 transition">
+                  Cicil
+                </button>
+                <button type="button" onclick="markDebtPaid('${d.id}')"
+                  class="px-2.5 py-1 rounded-lg bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 text-[10px] font-semibold active:scale-95 transition">
+                  Lunas
+                </button>
+              ` : ''}
+              <button type="button" onclick="deleteDebt('${d.id}')" title="Hapus"
+                class="w-6 h-6 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[10px] font-bold active:scale-90 transition">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleShowPaidDebts() {
+      showPaidDebts = !showPaidDebts;
+      renderDebts();
+    }
+
+    function setDebtType(type) {
+      debtType = type;
+      const btnRec = document.getElementById('debt-type-receivable');
+      const btnDebt = document.getElementById('debt-type-debt');
+      const submitBtn = document.getElementById('debt-submit-btn');
+      if (type === 'receivable') {
+        btnRec.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 shadow-sm';
+        btnDebt.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-muted-nature';
+        submitBtn.className = 'w-full min-h-[48px] py-3.5 rounded-2xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition';
+        submitBtn.textContent = 'Simpan Piutang (Teman Pinjam)';
+      } else {
+        btnDebt.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-amber-600 dark:bg-amber-400 text-white dark:text-pine-950 shadow-sm';
+        btnRec.className = 'min-h-[40px] py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-muted-nature';
+        submitBtn.className = 'w-full min-h-[48px] py-3.5 rounded-2xl bg-amber-600 dark:bg-amber-400 text-white dark:text-pine-950 font-display font-bold text-sm shadow-md active:scale-[0.98] transition';
+        submitBtn.textContent = 'Simpan Utang (Saya Pinjam)';
+      }
+    }
+
+    function openDebtSheet(defaultType = 'receivable') {
+      setDebtType(defaultType);
+      const accSel = document.getElementById('debt-account');
+      accSel.innerHTML = state.finance.accounts.map(a => `<option value="${a.id}">${ACC_ICONS[a.type] || '💳'} ${escapeHtml(a.name)}</option>`).join('');
+      document.getElementById('debt-person').value = '';
+      document.getElementById('debt-amount').value = '';
+      document.getElementById('debt-date').value = getDayKey(new Date());
+      document.getElementById('debt-due').value = '';
+      document.getElementById('debt-note').value = '';
+      document.getElementById('debt-sheet').classList.remove('hidden');
+      setTimeout(() => document.getElementById('debt-person').focus(), 100);
+    }
+
+    function closeDebtSheet() {
+      document.getElementById('debt-sheet').classList.add('hidden');
+    }
+
+    function handleAddDebt(e) {
+      e.preventDefault();
+      const person = document.getElementById('debt-person').value.trim();
+      const amount = Number(document.getElementById('debt-amount').value);
+      const accountId = document.getElementById('debt-account').value;
+      const date = document.getElementById('debt-date').value || getDayKey(new Date());
+      const dueDate = document.getElementById('debt-due').value || '';
+      const note = document.getElementById('debt-note').value.trim();
+      if (!person || !amount || amount <= 0) return;
+
+      if (!Array.isArray(state.finance.debts)) state.finance.debts = [];
+      state.finance.debts.push({
+        id: 'd-' + Date.now(),
+        type: debtType,
+        person,
+        amount,
+        paidAmount: 0,
+        accountId,
+        date,
+        dueDate,
+        note,
+        payments: [],
+        createdAt: Date.now()
+      });
+
+      saveState();
+      closeDebtSheet();
+      renderFinance();
+      showToast(
+        debtType === 'debt' ? `Utang ke ${person} (${formatRupiah(amount)}) dicatat` : `Piutang dari ${person} (${formatRupiah(amount)}) dicatat`,
+        '🤝'
+      );
+    }
+
+    function openDebtPaySheet(id) {
+      const d = (state.finance.debts || []).find(x => x.id === id);
+      if (!d) return;
+      debtPayId = id;
+      const rem = getDebtRemaining(d);
+      document.getElementById('debt-pay-title').textContent = `${d.type === 'debt' ? 'Bayar Utang' : 'Terima Piutang'} · ${d.person}`;
+      document.getElementById('debt-pay-subtitle').textContent = `Sisa: ${formatRupiah(rem)} (dari ${formatRupiah(d.amount)})`;
+      document.getElementById('debt-pay-amount').value = rem;
+      document.getElementById('debt-pay-date').value = getDayKey(new Date());
+      const accSel = document.getElementById('debt-pay-account');
+      accSel.innerHTML = state.finance.accounts.map(a => `<option value="${a.id}" ${a.id === d.accountId ? 'selected' : ''}>${ACC_ICONS[a.type] || '💳'} ${escapeHtml(a.name)}</option>`).join('');
+      document.getElementById('debt-pay-sheet').classList.remove('hidden');
+      setTimeout(() => document.getElementById('debt-pay-amount').focus(), 100);
+    }
+
+    function closeDebtPaySheet() {
+      document.getElementById('debt-pay-sheet').classList.add('hidden');
+      debtPayId = null;
+    }
+
+    function fillDebtPayFull() {
+      const d = (state.finance.debts || []).find(x => x.id === debtPayId);
+      if (!d) return;
+      document.getElementById('debt-pay-amount').value = getDebtRemaining(d);
+    }
+
+    function handleDebtPayment(e) {
+      e.preventDefault();
+      const d = (state.finance.debts || []).find(x => x.id === debtPayId);
+      if (!d) return;
+      const rem = getDebtRemaining(d);
+      const rawAmt = Number(document.getElementById('debt-pay-amount').value);
+      const payAmt = Math.min(rem, rawAmt);
+      if (!payAmt || payAmt <= 0) return;
+
+      const accountId = document.getElementById('debt-pay-account').value || d.accountId;
+      const date = document.getElementById('debt-pay-date').value || getDayKey(new Date());
+      if (!Array.isArray(d.payments)) d.payments = [];
+      d.payments.push({ id: 'dp-' + Date.now(), amount: payAmt, accountId, date });
+      d.paidAmount = (Number(d.paidAmount) || 0) + payAmt;
+
+      saveState();
+      closeDebtPaySheet();
+      renderFinance();
+      const newRem = getDebtRemaining(d);
+      showToast(newRem <= 0 ? `${d.person} ditandai Lunas!` : `Cicilan ${formatRupiah(payAmt)} dicatat`, '✅');
+    }
+
+    function markDebtPaid(id) {
+      const d = (state.finance.debts || []).find(x => x.id === id);
+      if (!d) return;
+      const rem = getDebtRemaining(d);
+      if (rem <= 0) return;
+      if (!Array.isArray(d.payments)) d.payments = [];
+      d.payments.push({ id: 'dp-' + Date.now(), amount: rem, accountId: d.accountId, date: getDayKey(new Date()) });
+      d.paidAmount = Number(d.amount) || 0;
+      saveState();
+      renderFinance();
+      showToast(`${d.person} ditandai Lunas!`, '✅');
+    }
+
+    function deleteDebt(id) {
+      state.finance.debts = (state.finance.debts || []).filter(d => d.id !== id);
+      saveState();
+      renderFinance();
+      showToast('Catatan utang/piutang dihapus', '🗑️');
+    }
+
+    function toggleFamilyCard(show) {
+      state.finance.showFamilyCard = Boolean(show);
+      saveState();
+      renderFamilyCard();
+    }
+
+    function renderFamilyCard() {
+      const show = Boolean(state.finance.showFamilyCard);
+      const collapsedEl = document.getElementById('fin-family-collapsed');
+      const cardEl = document.getElementById('fin-family-card');
+      const badgeEl = document.getElementById('settings-family-toggle-badge');
+
+      if (collapsedEl) collapsedEl.classList.toggle('hidden', show);
+      if (cardEl) cardEl.classList.toggle('hidden', !show);
+      if (badgeEl) {
+        badgeEl.textContent = show ? 'Aktif' : 'Nonaktif';
+        badgeEl.className = show
+          ? 'px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint'
+          : 'px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-emerald-900/10 dark:bg-white/10 text-muted-nature';
+      }
+
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      let monthSum = 0;
+      let totalSum = 0;
+      const byRec = { 'Orang Tua': 0, 'Saudara': 0, 'Lainnya': 0 };
+
+      state.finance.transactions.forEach(tx => {
+        if (tx.type === 'expense' && tx.category === 'Keluarga / Berbagi') {
+          const amt = Number(tx.amount) || 0;
+          totalSum += amt;
+          if (String(tx.date || '').startsWith(ym)) monthSum += amt;
+          const r = tx.recipient || 'Lainnya';
+          byRec[r] = (byRec[r] || 0) + amt;
+        }
+      });
+
+      const mEl = document.getElementById('fin-family-month');
+      const tEl = document.getElementById('fin-family-total');
+      const bEl = document.getElementById('fin-family-breakdown');
+      if (mEl) mEl.textContent = formatRupiah(monthSum);
+      if (tEl) tEl.textContent = formatRupiah(totalSum);
+      if (bEl) {
+        bEl.innerHTML = ['Orang Tua', 'Saudara', 'Lainnya'].map(label => `
+          <div class="rounded-xl bg-emerald-900/5 dark:bg-white/5 p-2">
+            <p class="text-[9px] text-muted-nature truncate">${label}</p>
+            <p class="font-mono text-[10px] font-semibold mt-0.5">${formatRupiah(byRec[label] || 0)}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Account Management
+    function openAccountSheet() {
+      renderAccountManageList();
+      document.getElementById('acc-new-name').value = '';
+      document.getElementById('acc-new-balance').value = '';
+      document.getElementById('account-sheet').classList.remove('hidden');
+    }
+
+    function closeAccountSheet() {
+      document.getElementById('account-sheet').classList.add('hidden');
+      renderFinance();
+    }
+
+    function renderAccountManageList() {
+      const el = document.getElementById('account-manage-list');
+      el.innerHTML = state.finance.accounts.map(a => `
+        <div class="glass-card rounded-2xl p-3 flex items-center gap-2.5">
+          <span class="text-base">${ACC_ICONS[a.type] || '💳'}</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold truncate">${escapeHtml(a.name)}</p>
+            <p class="text-[10px] text-muted-nature">Saldo awal (Rp):</p>
+          </div>
+          <input type="number" step="1000" value="${Number(a.initialBalance) || 0}"
+            onchange="updateAccountInitial('${a.id}', this.value)"
+            class="w-24 min-h-[36px] px-2 py-1 rounded-lg bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-[11px] font-mono outline-none text-right" />
+          ${state.finance.accounts.length > 1 ? `
+            <button type="button" onclick="deleteAccount('${a.id}')" class="w-7 h-7 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[10px] font-bold active:scale-90 transition">✕</button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function updateAccountInitial(id, val) {
+      const acc = state.finance.accounts.find(a => a.id === id);
+      if (!acc) return;
+      acc.initialBalance = Number(val) || 0;
+      saveState();
+      renderFinance();
+      showToast(`Saldo awal ${acc.name} diperbarui`, '🏦');
+    }
+
+    function handleAddAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('acc-new-name').value.trim();
+      const type = document.getElementById('acc-new-type').value;
+      const initialBalance = Number(document.getElementById('acc-new-balance').value) || 0;
+      if (!name) return;
+      state.finance.accounts.push({
+        id: 'acc-' + Date.now(),
+        name,
+        type,
+        initialBalance
+      });
+      saveState();
+      document.getElementById('acc-new-name').value = '';
+      document.getElementById('acc-new-balance').value = '';
+      renderAccountManageList();
+      renderFinance();
+      showToast(`Sumber dana "${name}" ditambahkan`, '🏦');
+    }
+
+    function deleteAccount(id) {
+      if (state.finance.accounts.length <= 1) return;
+      state.finance.accounts = state.finance.accounts.filter(a => a.id !== id);
+      saveState();
+      renderAccountManageList();
+      renderFinance();
+      showToast('Sumber dana dihapus', '🗑️');
+    }
+
+    // Emergency Fund Sheet
+    function openEmergencySheet() {
+      document.getElementById('em-target').value = state.finance.emergencyFundTarget || 4500000;
+      document.getElementById('em-balance').value = state.finance.emergencyFundBalance || 0;
+      document.getElementById('emergency-sheet').classList.remove('hidden');
+    }
+
+    function closeEmergencySheet() {
+      document.getElementById('emergency-sheet').classList.add('hidden');
+    }
+
+    function quickAddEmergency(addVal) {
+      const input = document.getElementById('em-balance');
+      input.value = (Number(input.value) || 0) + addVal;
+    }
+
+    function saveEmergencyFund(e) {
+      e.preventDefault();
+      state.finance.emergencyFundTarget = Math.max(0, Number(document.getElementById('em-target').value) || 0);
+      state.finance.emergencyFundBalance = Math.max(0, Number(document.getElementById('em-balance').value) || 0);
+      saveState();
+      closeEmergencySheet();
+      renderFinance();
+      showToast('Dana Darurat diperbarui', '🛡️');
+    }
+
+    // Student Finance Guide Sheet
+    function openGuideSheet() {
+      document.getElementById('guide-monthly-exp').value = state.finance.monthlyTargetExpense || 1500000;
+      updateGuideCalc();
+      document.getElementById('guide-sheet').classList.remove('hidden');
+    }
+
+    function closeGuideSheet() {
+      document.getElementById('guide-sheet').classList.add('hidden');
+    }
+
+    function updateGuideCalc() {
+      const monthly = Number(document.getElementById('guide-monthly-exp').value) || 0;
+      const rec = monthly * 3;
+      document.getElementById('guide-em-rec').textContent = formatRupiah(rec);
+    }
+
+    function applyGuideEmergencyTarget() {
+      const monthly = Math.max(0, Number(document.getElementById('guide-monthly-exp').value) || 0);
+      state.finance.monthlyTargetExpense = monthly;
+      state.finance.emergencyFundTarget = monthly * 3;
+      saveState();
+      renderFinance();
+      closeGuideSheet();
+      showToast(`Target Dana Darurat diatur ${formatRupiah(monthly * 3)}`, '🛡️');
+    }
+
+    // ========== FREE TIME & ACTIVITIES ==========
+    function computeFreeTime(dayType) {
+      const winStart = toMinutes(state.dayStart || '05:00');
+      const winEnd = toMinutes(state.dayEnd || '22:00');
+      const totalWindow = Math.max(0, winEnd - winStart);
+
+      const list = state.activities
+        .filter(a => a.dayType === dayType || a.dayType === 'everyday')
+        .map(a => ({
+          ...a,
+          s: Math.max(winStart, toMinutes(a.start)),
+          e: Math.min(winEnd, toMinutes(a.end))
+        }))
+        .filter(a => a.e > a.s)
+        .sort((a, b) => a.s - b.s);
+
+      const merged = [];
+      for (const item of list) {
+        if (!merged.length || item.s > merged[merged.length - 1].e) {
+          merged.push({ s: item.s, e: item.e });
+        } else {
+          merged[merged.length - 1].e = Math.max(merged[merged.length - 1].e, item.e);
+        }
+      }
+
+      const freeSlots = [];
+      let cursor = winStart;
+      for (const m of merged) {
+        if (m.s > cursor) freeSlots.push({ s: cursor, e: m.s, dur: m.s - cursor });
+        cursor = Math.max(cursor, m.e);
+      }
+      if (cursor < winEnd) freeSlots.push({ s: cursor, e: winEnd, dur: winEnd - cursor });
+
+      const busyMinutes = merged.reduce((sum, x) => sum + (x.e - x.s), 0);
+      const freeMinutes = freeSlots.reduce((sum, x) => sum + x.dur, 0);
+      return { winStart, winEnd, totalWindow, busyMinutes, freeMinutes, freeSlots };
+    }
+
+    function setActivityDayFilter(dayType) {
+      activityDayFilter = dayType;
+      renderActivities();
+    }
+
+    function renderActivities() {
+      const isWknd = activityDayFilter === 'weekend';
+      const btnWd = document.getElementById('act-day-weekday');
+      const btnWe = document.getElementById('act-day-weekend');
+      btnWd.className = !isWknd
+        ? 'min-h-[42px] py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 shadow-sm'
+        : 'min-h-[42px] py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 text-muted-nature';
+      btnWe.className = isWknd
+        ? 'min-h-[42px] py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 shadow-sm'
+        : 'min-h-[42px] py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 text-muted-nature';
+
+      const info = computeFreeTime(activityDayFilter);
+      document.getElementById('free-time-total').textContent = formatDuration(info.freeMinutes);
+      document.getElementById('free-time-window-label').textContent = `Dari jam aktif ${state.dayStart} – ${state.dayEnd}`;
+      document.getElementById('busy-hours-label').textContent = `Terjadwal: ${formatDuration(info.busyMinutes)}`;
+
+      const freePct = info.totalWindow > 0 ? Math.round((info.freeMinutes / info.totalWindow) * 100) : 0;
+      const busyPct = 100 - freePct;
+      document.getElementById('free-pct-label').textContent = `${freePct}% Luang`;
+      document.getElementById('busy-bar-fill').style.width = `${busyPct}%`;
+
+      const slotsEl = document.getElementById('free-slots-list');
+      if (info.freeSlots.length === 0) {
+        slotsEl.innerHTML = `<span class="text-xs text-rose-600 dark:text-rose-300 font-medium">Jadwal penuh di rentang jam aktif.</span>`;
+      } else {
+        slotsEl.innerHTML = info.freeSlots.map(slot => `
+          <div class="px-3 py-1.5 rounded-xl bg-sage-accent/10 dark:bg-sage-mint/15 border border-sage-accent/20 dark:border-sage-mint/25 flex items-center gap-2">
+            <span class="font-mono text-[11px] font-semibold text-sage-accent dark:text-sage-mint">${fromMinutes(slot.s)}–${fromMinutes(slot.e)}</span>
+            <span class="text-[10px] text-muted-nature">(${formatDuration(slot.dur)})</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('act-list-title').textContent = isWknd ? 'Aktivitas Weekend' : 'Aktivitas Weekday';
+
+      const filtered = state.activities
+        .filter(a => a.dayType === activityDayFilter || a.dayType === 'everyday')
+        .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+
+      const listEl = document.getElementById('activity-list');
+      const emptyEl = document.getElementById('activity-empty');
+      listEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        filtered.forEach(act => {
+          const meta = ACT_META[act.category] || ACT_META.Lainnya;
+          const dur = Math.max(0, toMinutes(act.end) - toMinutes(act.start));
+          const dayBadge = act.dayType === 'everyday' ? 'Setiap Hari' : act.dayType === 'weekend' ? 'Weekend' : 'Weekday';
+          const row = document.createElement('div');
+          row.className = 'glass-card rounded-2xl p-4 flex items-center justify-between gap-3 animate-soft-rise';
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${meta.pill}">${meta.icon} ${escapeHtml(act.category)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-medium bg-emerald-900/5 dark:bg-white/10 text-muted-nature">${dayBadge}</span>
+              </div>
+              <p class="font-display font-bold text-sm leading-snug truncate">${escapeHtml(act.title)}</p>
+              <p class="font-mono text-[11px] text-muted-nature mt-0.5">${act.start} – ${act.end} · ${formatDuration(dur)}</p>
+            </div>
+            <button type="button" onclick="deleteActivity('${act.id}')" title="Hapus Aktivitas"
+              class="shrink-0 w-10 h-10 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold active:scale-90 transition">
+              ✕
+            </button>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      const todayType = isTodayWeekend() ? 'weekend' : 'weekday';
+      const todayLabel = todayType === 'weekend' ? 'Weekend' : 'Weekday';
+      const todayInfo = computeFreeTime(todayType);
+      document.getElementById('fokus-free-label').textContent = `Waktu Kosong ${todayLabel} · ${formatDuration(todayInfo.freeMinutes)}`;
+
+      const todayActsCount = state.activities.filter(a => a.dayType === todayType || a.dayType === 'everyday').length;
+      if (todayActsCount === 0) {
+        document.getElementById('fokus-free-summary').textContent = 'Belum ada aktivitas — atur jadwalmu dulu';
+      } else if (todayInfo.freeSlots.length === 0) {
+        document.getElementById('fokus-free-summary').textContent = 'Hari ini padat, tidak ada slot kosong';
+      } else {
+        const preview = todayInfo.freeSlots.slice(0, 3).map(s => `${fromMinutes(s.s)}–${fromMinutes(s.e)}`).join(', ');
+        document.getElementById('fokus-free-summary').textContent = preview + (todayInfo.freeSlots.length > 3 ? '…' : '');
+      }
+    }
+
+    function openActivitySheet() {
+      document.getElementById('act-title').value = '';
+      document.getElementById('act-daytype').value = activityDayFilter;
+      document.getElementById('activity-sheet').classList.remove('hidden');
+      setTimeout(() => document.getElementById('act-title').focus(), 100);
+    }
+
+    function closeActivitySheet() {
+      document.getElementById('activity-sheet').classList.add('hidden');
+    }
+
+    function handleAddActivity(e) {
+      e.preventDefault();
+      const title = document.getElementById('act-title').value.trim();
+      const category = document.getElementById('act-category').value;
+      const dayType = document.getElementById('act-daytype').value;
+      const start = document.getElementById('act-start').value;
+      const end = document.getElementById('act-end').value;
+      if (!title || !start || !end) return;
+
+      if (toMinutes(end) <= toMinutes(start)) {
+        showToast('Jam selesai harus lebih besar dari jam mulai', '⚠️');
+        return;
+      }
+
+      state.activities.push({ id: 'a-' + Date.now(), title, category, dayType, start, end });
+      saveState();
+      closeActivitySheet();
+      if (dayType !== 'everyday') activityDayFilter = dayType;
+      renderActivities();
+      showToast(`Aktivitas "${title}" ditambahkan`, '🗓️');
+    }
+
+    function deleteActivity(id) {
+      state.activities = state.activities.filter(a => a.id !== id);
+      saveState();
+      renderActivities();
+      showToast('Aktivitas dihapus', '🗑️');
+    }
+
+    function openActivityWindowSheet() {
+      document.getElementById('win-start').value = state.dayStart || '05:00';
+      document.getElementById('win-end').value = state.dayEnd || '22:00';
+      document.getElementById('window-sheet').classList.remove('hidden');
+    }
+
+    function closeActivityWindowSheet() {
+      document.getElementById('window-sheet').classList.add('hidden');
+    }
+
+    function saveActivityWindow(e) {
+      e.preventDefault();
+      const s = document.getElementById('win-start').value;
+      const en = document.getElementById('win-end').value;
+      if (toMinutes(en) <= toMinutes(s)) {
+        showToast('Jam selesai hari harus lebih besar dari mulai hari', '⚠️');
+        return;
+      }
+      state.dayStart = s;
+      state.dayEnd = en;
+      saveState();
+      closeActivityWindowSheet();
+      renderActivities();
+      showToast(`Jam aktif diatur ${s} – ${en}`, '⏰');
+    }
+
+    // ========== FOCUS & TASKS ==========
     function renderFocus() {
       const focusTasks = state.tasks.filter(t => t.isFocus);
       document.getElementById('focus-slot-badge').textContent = `${focusTasks.length}/${MAX_FOCUS} Terisi`;
@@ -1134,7 +3186,7 @@
               </div>
               <h4 class="font-display font-bold text-[15px] leading-snug">${escapeHtml(task.title)}</h4>
             </div>
-            <button onclick="completeTask('${task.id}')" title="Tandai Selesai"
+            <button type="button" onclick="completeTask('${task.id}')" title="Tandai Selesai"
               class="shrink-0 w-11 h-11 rounded-full border-2 border-sage-accent/30 dark:border-sage-mint/35 hover:bg-sage-accent dark:hover:bg-sage-mint hover:text-white dark:hover:text-pine-950 flex items-center justify-center transition active:scale-90">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
@@ -1142,7 +3194,6 @@
             </button>
           </div>
 
-          <!-- Mini Progress Bar -->
           <div class="mt-3">
             <div class="flex items-center justify-between text-[10px] text-muted-nature mb-1">
               <span>Progres sesi</span>
@@ -1159,11 +3210,11 @@
               <span id="cd-${task.id}" class="font-mono text-xs font-semibold">${u.countdown}</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button onclick="moveToBacklog('${task.id}')" title="Pindah ke Backlog"
+              <button type="button" onclick="moveToBacklog('${task.id}')" title="Pindah ke Backlog"
                 class="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-emerald-900/5 dark:bg-white/10 text-[10px] font-semibold text-muted-nature hover:opacity-80 transition active:scale-95">
                 ↓ Backlog
               </button>
-              <button onclick="openZenModal('${task.id}')"
+              <button type="button" onclick="openZenModal('${task.id}')"
                 class="min-h-[38px] px-3 py-1.5 rounded-xl bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950 text-[11px] font-semibold shadow-sm active:scale-95 transition">
                 Paksa Mulai
               </button>
@@ -1173,7 +3224,6 @@
         list.appendChild(card);
       });
 
-      // Empty Slot Placeholders (clicking opens modal in "focus" mode)
       const emptyCount = MAX_FOCUS - focusTasks.length;
       for (let i = 0; i < emptyCount; i++) {
         const slot = document.createElement('button');
@@ -1244,7 +3294,7 @@
         const count = cat === 'Semua' ? all.length : all.filter(t => t.category === cat).length;
         const active = backlogFilter === cat;
         return `
-          <button onclick="setBacklogFilter('${cat}')"
+          <button type="button" onclick="setBacklogFilter('${cat}')"
             class="shrink-0 min-h-[38px] px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition active:scale-95 ${
               active
                 ? 'bg-sage-accent dark:bg-sage-mint text-white dark:text-pine-950'
@@ -1285,11 +3335,11 @@
             <p class="text-xs font-semibold truncate">${escapeHtml(task.title)}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="deleteTask('${task.id}')" title="Hapus"
+            <button type="button" onclick="deleteTask('${task.id}')" title="Hapus"
               class="w-10 h-10 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold active:scale-90 transition">
               ✕
             </button>
-            <button onclick="promoteToFocus('${task.id}')"
+            <button type="button" onclick="promoteToFocus('${task.id}')"
               class="min-h-[40px] px-3 py-2 rounded-full bg-sage-accent/10 dark:bg-sage-mint/15 text-sage-accent dark:text-sage-mint hover:bg-sage-accent hover:text-white dark:hover:bg-sage-mint dark:hover:text-pine-950 text-[10px] font-semibold transition active:scale-95">
               Naikkan
             </button>
@@ -1299,8 +3349,69 @@
       });
     }
 
+    // Cross-Variable Unified Summary
+    function renderCrossSummary() {
+      const badgeEl = document.getElementById('sum-overall-badge');
+      if (!badgeEl) return;
+
+      const activeFocus = state.tasks.filter(t => t.isFocus).length;
+      const moodLabel = state.mood === 'fire' ? 'On Fire' : (state.mood === 'tired' ? 'Capek' : 'Santai');
+      document.getElementById('sum-focus-val').textContent = `${Math.min(99, state.completedCount)}/3 Selesai`;
+      document.getElementById('sum-focus-sub').textContent = `${activeFocus}/3 aktif · ${moodLabel}`;
+
+      const todayType = isTodayWeekend() ? 'weekend' : 'weekday';
+      const freeInfo = computeFreeTime(todayType);
+      const freePct = freeInfo.totalWindow > 0 ? Math.round((freeInfo.freeMinutes / freeInfo.totalWindow) * 100) : 0;
+      document.getElementById('sum-free-val').textContent = formatDuration(freeInfo.freeMinutes);
+      document.getElementById('sum-free-sub').textContent = `${freePct}% luang (${todayType === 'weekend' ? 'Weekend' : 'Weekday'})`;
+
+      const fin = state.finance;
+      const now = new Date();
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+      const totalBalance = fin.accounts.reduce((sum, a) => sum + getAccountBalance(a.id), 0);
+      const safeDaily = totalBalance > 0 ? Math.floor(totalBalance / daysLeft) : 0;
+
+      document.getElementById('sum-safe-val').textContent = `${formatRupiah(safeDaily)}/hr`;
+      document.getElementById('sum-safe-sub').textContent = `Saldo: ${formatRupiah(totalBalance)}`;
+
+      const plans = Array.isArray(fin.plans) ? fin.plans : [];
+      const totalNeed = plans
+        .filter(p => p.type === 'need' && !p.bought)
+        .reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+      const totalWant = plans
+        .filter(p => p.type === 'want' && !p.bought)
+        .reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+
+      document.getElementById('sum-need-val').textContent = formatRupiah(totalNeed);
+      document.getElementById('sum-want-sub').textContent = `Wishlist: ${formatRupiah(totalWant)}`;
+
+      const adviceEl = document.getElementById('sum-advice');
+      const shortForNeeds = totalNeed > totalBalance;
+      const shortForWants = (totalNeed + totalWant) > totalBalance;
+
+      if (shortForNeeds) {
+        badgeEl.textContent = 'Perlu Rem';
+        badgeEl.className = 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300';
+        adviceEl.textContent = `⚠️ Estimasi kebutuhan (${formatRupiah(totalNeed)}) melebihi saldo bebas saat ini. Tunda seluruh wishlist dulu.`;
+      } else if (freeInfo.freeMinutes < 90 && activeFocus > 0) {
+        badgeEl.textContent = 'Jadwal Padat';
+        badgeEl.className = 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300';
+        adviceEl.textContent = `⏳ Waktu kosong tinggal ${formatDuration(freeInfo.freeMinutes)}. Pilih 1 fokus paling mendesak saja hari ini.`;
+      } else if (totalWant > 0 && shortForWants) {
+        badgeEl.textContent = 'Waspada Wishlist';
+        badgeEl.className = 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300';
+        adviceEl.textContent = `💡 Kebutuhan aman, tapi wishlist (${formatRupiah(totalWant)}) belum cukup dari saldo bebas. Pakai aturan tunda 24 jam.`;
+      } else {
+        badgeEl.textContent = 'Seimbang';
+        badgeEl.className = 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-sage-accent/15 dark:bg-sage-mint/20 text-sage-accent dark:text-sage-mint';
+        adviceEl.textContent = `🌿 Saldo aman untuk kebutuhan${totalWant > 0 ? ' & wishlist' : ''}, dengan ${formatDuration(freeInfo.freeMinutes)} waktu luang hari ini.`;
+      }
+    }
+
     // Insight
     function renderInsight() {
+      renderCrossSummary();
       document.getElementById('stat-sessions').textContent = state.sessionsCompleted;
       document.getElementById('stat-minutes').textContent = state.focusMinutesTotal;
       document.getElementById('stat-done').textContent = state.completedCount;
@@ -1359,7 +3470,7 @@
       `).join('');
     }
 
-    // Dual-Mode Add Sheet (Focus vs Backlog)
+    // Dual-Mode Add Task Sheet
     function setSheetTarget(target) {
       sheetTarget = target;
       const focusCount = state.tasks.filter(t => t.isFocus).length;
@@ -1442,17 +3553,14 @@
       closeAddSheet();
       renderAll();
 
-      if (wantFocus && !isFocus) {
-        showToast('Slot Fokus 3/3 — disimpan ke Backlog', '📥');
-      } else if (isFocus) {
-        showToast('Ditambahkan ke Fokus Hari Ini', '🌿');
-      } else {
-        showToast('Dicatat cepat ke Backlog', '📥');
-      }
+      if (wantFocus && !isFocus) showToast('Slot Fokus 3/3 — disimpan ke Backlog', '📥');
+      else if (isFocus) showToast('Ditambahkan ke Fokus Hari Ini', '🌿');
+      else showToast('Dicatat cepat ke Backlog', '📥');
     }
 
-    // Settings Sheet & Two-Step Reset Demo Modal
+    // Settings Sheet & Reset
     function openSettingsSheet() {
+      renderFamilyCard();
       document.getElementById('settings-sheet').classList.remove('hidden');
     }
     function closeSettingsSheet() {
@@ -1604,7 +3712,7 @@
       showToast(`Sesi selesai! +${minutes} menit fokus`, '🌿');
     }
 
-    // Web Audio API: Soft Chime & Ambient Sounds
+    // Web Audio API
     function getAudioCtx() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
@@ -1780,10 +3888,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
       renderAll();
+      updateSmartFab();
       setInterval(tickCountdowns, 1000);
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
     });
   </script>
 </body>
